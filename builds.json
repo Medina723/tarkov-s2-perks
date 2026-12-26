@@ -28,6 +28,37 @@
         "polydipsia",
         "unlucky"
       ]
+    },
+    {
+      "category": "user",
+      "streamer": "MIB_CADELAO",
+      "platform": "Twitch",
+      "channelUrl": "https://www.twitch.tv/slothsn",
+      "tag": "USER • S2",
+      "titlePt": "Medina - S2 - AllWin",
+      "titleEn": "Medina - S2 - AllWin",
+      "descPt": "Build solo p/ quem tem menos horas: upa skills rápido (Introvert + Kleptomaniac), protege itens FiR no Epsilon X, libera extração de Scav p/ quests difíceis (Friend's Extract) e entrega mobilidade máxima (Youth, Sprinter, Bushborne), com Tap, Rack, Roll mitigando No Repairs.",
+      "descEn": "Build solo p/ quem tem menos horas: upa skills rápido (Introvert + Kleptomaniac), protege itens FiR no Epsilon X, libera extração de Scav p/ quests difíceis (Friend's Extract) e entrega mobilidade máxima (Youth, Sprinter, Bushborne), com Tap, Rack, Roll mitigando No Repairs.",
+      "perks": [
+        "introvert",
+        "bushborne",
+        "no_scav_runs",
+        "three_fingered",
+        "loose_tongue",
+        "no_repairs",
+        "allergic",
+        "well_that_hurt",
+        "polydipsia",
+        "unlucky",
+        "kleptomaniac",
+        "sprinter",
+        "personality_vacuum",
+        "enhanced_secure_container",
+        "youth",
+        "tap_rack_roll",
+        "friends_extract",
+        "coagulopathy"
+      ]
     }
   ],
   "presets": [
