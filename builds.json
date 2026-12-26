@@ -1,0 +1,121 @@
+{
+  "githubRepo": "",
+  "streamers": [
+    {
+      "streamer": "Pestily",
+      "platform": "Twitch / YouTube",
+      "channelUrl": "https://www.twitch.tv/pestily",
+      "tag": "EXEMPLO • SOLO",
+      "titlePt": "Solo Progression (Modelo)",
+      "titleEn": "Solo Progression (Template)",
+      "descPt": "Modelo de exemplo — substitua os IDs abaixo pela build oficial do streamer na Season 2.",
+      "descEn": "Example template — replace the perk IDs below with the streamer's official Season 2 picks.",
+      "perks": [
+        "enhanced_secure_container",
+        "introvert",
+        "advanced_hideout",
+        "friends_extract",
+        "no_scav_runs",
+        "no_repairs",
+        "schizo",
+        "polydipsia",
+        "third_leg"
+      ]
+    },
+    {
+      "streamer": "LVNDMARK",
+      "platform": "Twitch",
+      "channelUrl": "https://www.twitch.tv/lvndmark",
+      "tag": "EXEMPLO • PVP",
+      "titlePt": "Full W-Key PvP (Modelo)",
+      "titleEn": "Full W-Key PvP (Template)",
+      "descPt": "Modelo de exemplo — substitua os IDs abaixo pela build oficial do streamer na Season 2.",
+      "descEn": "Example template — replace the perk IDs below with the streamer's official Season 2 picks.",
+      "perks": [
+        "thrombophilia",
+        "sprinter",
+        "no_scav_runs",
+        "no_repairs",
+        "zero_to_hero",
+        "loose_tongue",
+        "polydipsia"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "namePt": "Solo Meta — Quest & Progresso (Saldo 0)",
+      "nameEn": "Solo Meta — Quest & Progression (Balance 0)",
+      "descPt": "Focado em jogadores solo: protege itens de quest FiR no Epsilon X, +30% de skills solo, extração extra de Scav e renda semanal, financiado por contras leves.",
+      "descEn": "Built for solo players: protects FiR quest items in Epsilon X, +30% solo skills, extra Scav extract, and weekly cash paid with mild downsides.",
+      "perks": [
+        "enhanced_secure_container",
+        "introvert",
+        "friends_extract",
+        "street_tax",
+        "no_scav_runs",
+        "no_repairs",
+        "polydipsia",
+        "third_leg"
+      ]
+    },
+    {
+      "namePt": "Squad Meta — Progresso em Grupo (Saldo 0)",
+      "nameEn": "Squad Meta — Group Progression (Balance 0)",
+      "descPt": "Usa Extrovert (+3) praticamente grátis em grupo para bancar Prodigy (-3), Epsilon X, extração extra e renda semanal.",
+      "descEn": "Uses free squad points from Extrovert (+3) to fund Prodigy (-3), Epsilon X, extra extract, and weekly Scav cash.",
+      "perks": [
+        "prodigy",
+        "enhanced_secure_container",
+        "friends_extract",
+        "street_tax",
+        "extrovert",
+        "no_scav_runs",
+        "no_repairs",
+        "third_leg"
+      ]
+    },
+    {
+      "namePt": "Hideout & Economia Rush (Saldo 0)",
+      "nameEn": "Hideout & Economy Rush (Balance 0)",
+      "descPt": "Começa com Hideout avançado (Bitcoin Farm, Gym, Scav Case), Crafting Lv 40 (+100%) e Epsilon X para acelerar dinheiro desde o Dia 1.",
+      "descEn": "Starts with Advanced Hideout, level 40 Crafting (+100% speed), and Epsilon X to snowball economy from Day 1.",
+      "perks": [
+        "advanced_hideout",
+        "fast_crafting",
+        "enhanced_secure_container",
+        "no_scav_runs",
+        "no_repairs",
+        "polydipsia",
+        "chronic_fatigue",
+        "third_leg"
+      ]
+    },
+    {
+      "namePt": "PvP Fighter + Seguro do Peacekeeper (Saldo 0)",
+      "nameEn": "PvP Fighter + Peacekeeper's Insurance (Balance 0)",
+      "descPt": "Imunidade total a sangramento (Thrombophilia) e seguro em Euros (Peacekeeper), ideal para quem entra focado em PvP em grupo.",
+      "descEn": "100% bleed immunity (Thrombophilia) plus Peacekeeper's Insurance in Euros, tailored for aggressive PvP squads.",
+      "perks": [
+        "thrombophilia",
+        "peacekeepers_insurance",
+        "extrovert",
+        "no_scav_runs",
+        "no_repairs",
+        "zero_to_hero"
+      ]
+    },
+    {
+      "namePt": "Start Enxuto & Seguro (Saldo 0)",
+      "nameEn": "Minimalist Safe Start (Balance 0)",
+      "descPt": "Poucos modificadores e quase zero dor de cabeça: Epsilon X + Introvert pagos apenas com No Repairs e Third Leg.",
+      "descEn": "Low-commitment starter build: Epsilon X + Introvert paid with just No Repairs and Third Leg.",
+      "perks": [
+        "enhanced_secure_container",
+        "introvert",
+        "no_repairs",
+        "third_leg"
+      ]
+    }
+  ]
+}
