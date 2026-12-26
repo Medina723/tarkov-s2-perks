@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape from Tarkov — Season 2: UNTAR Control | Perk Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0a0b0c;
+      --bg-main: #111315;
+      --bg-panel: #16181b;
+      --bg-card: #1b1e21;
+      --bg-card-hover: #22262a;
+      --border-dim: #272b30;
+      --border-mid: #3a3f46;
+      --border-light: #565c64;
+
+      --eft-sand: #d8d1be;
+      --eft-sand-bright: #ece6d6;
+      --eft-sand-dim: #9a9485;
+      --eft-muted: #6e7278;
+
+      --pos-color: #6ab04c;
+      --pos-dark: #20311d;
+      --pos-border: #487d36;
+      --pos-glow: rgba(106, 176, 76, 0.16);
+
+      --neg-color: #cf4646;
+      --neg-dark: #321b1b;
+      --neg-border: #8a3232;
+      --neg-glow: rgba(207, 70, 70, 0.16);
+
+      --warn-color: #d6a244;
+      --warn-dark: #2e2515;
+
+      --font-hud: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--eft-sand);
+      font-family: var(--font-body);
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(216, 209, 190, 0.05), transparent 55%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbars - Tarkov style */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #343940;
+      border-radius: 1px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--eft-sand-dim);
+    }
+
+    /* TOP HUD NAVIGATION BAR */
+    .eft-topbar {
+      background: linear-gradient(180deg, #17191c 0%, #0e1012 100%);
+      border-bottom: 1px solid var(--border-mid);
+      padding: 0 18px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 46px;
+      flex-wrap: wrap;
+      user-select: none;
+    }
+
+    .eft-nav-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      overflow-x: auto;
+    }
+
+    .eft-tab {
+      font-family: var(--font-hud);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--eft-sand-dim);
+      background: transparent;
+      border: none;
+      border-right: 1px solid rgba(255,255,255,0.04);
+      padding: 0 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .eft-tab.disabled-tab {
+      color: #464a50;
+      cursor: default;
+    }
+    .eft-tab.disabled-tab:hover {
+      background: transparent;
+      color: #464a50;
+    }
+
+    .eft-tab:not(.disabled-tab):hover {
+      background: rgba(216, 209, 190, 0.08);
+      color: var(--eft-sand-bright);
+    }
+
+    .eft-tab.active {
+      background: var(--eft-sand);
+      color: #0e1012;
+      font-weight: 700;
+    }
+
+    .eft-tab .tab-pill {
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 1px;
+      background: rgba(0, 0, 0, 0.25);
+      color: inherit;
+    }
+
+    .eft-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .season-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(52, 114, 168, 0.16);
+      border: 1px solid rgba(93, 166, 224, 0.45);
+      font-family: var(--font-hud);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 13px;
+      color: #8cc8f7;
+    }
+
+    .season-badge .un-dot {
+      width: 8px;
+      height: 8px;
+      background: #5baef0;
+      box-shadow: 0 0 8px #5baef0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-mid);
+      background: #0d0f11;
+    }
+
+    .lang-btn {
+      font-family: var(--font-hud);
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      padding: 4px 9px;
+      border: none;
+      background: transparent;
+      color: var(--eft-sand-dim);
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .lang-btn.active {
+      background: var(--eft-sand);
+      color: #0c0d0e;
+      font-weight: 700;
+    }
+
+    /* SUBHEADER CONTROLS BAR */
+    .hud-toolbar {
+      background: #121417;
+      border-bottom: 1px solid var(--border-dim);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      width: 260px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #0b0c0e;
+      border: 1px solid var(--border-mid);
+      color: var(--eft-sand-bright);
+      padding: 6px 10px 6px 30px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--eft-sand);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--eft-muted);
+      pointer-events: none;
+    }
+
+    .hud-select {
+      background: #0b0c0e;
+      border: 1px solid var(--border-mid);
+      color: var(--eft-sand);
+      padding: 6px 10px;
+      font-family: var(--font-hud);
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--eft-sand-dim);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-check input {
+      accent-color: var(--eft-sand);
+      cursor: pointer;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* MAIN VIEWS */
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .view-section {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 3-COLUMN PERK SIMULATOR LAYOUT (Matches Tarkov HUD) */
+    .perks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 370px;
+      gap: 12px;
+      padding: 12px 18px 18px;
+      flex: 1;
+      min-height: 0;
+      height: calc(100vh - 102px);
+    }
+
+    .hud-column {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+    }
+
+    .hud-col-header {
+      padding: 10px 14px;
+      background: #141619;
+      border-bottom: 1px solid var(--border-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hud-col-header.pos-header {
+      border-top: 2px solid var(--pos-color);
+    }
+    .hud-col-header.neg-header {
+      border-top: 2px solid var(--neg-color);
+    }
+    .hud-col-header.sum-header {
+      border-top: 2px solid var(--eft-sand);
+    }
+
+    .col-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .sign-badge {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-hud);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .sign-badge.pos {
+      background: var(--pos-dark);
+      border: 1px solid var(--pos-border);
+      color: var(--pos-color);
+    }
+
+    .sign-badge.neg {
+      background: var(--neg-dark);
+      border: 1px solid var(--neg-border);
+      color: var(--neg-color);
+    }
+
+    .col-title {
+      font-family: var(--font-hud);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--eft-sand-bright);
+    }
+
+    .col-subtitle {
+      font-size: 11px;
+      color: var(--eft-muted);
+      margin-top: 1px;
+    }
+
+    .col-counter {
+      font-family: var(--font-hud);
+      font-size: 15px;
+      letter-spacing: 0.6px;
+      color: var(--eft-sand-dim);
+      background: #0d0f11;
+      border: 1px solid var(--border-dim);
+      padding: 3px 9px;
+    }
+
+    .perk-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* PERK CARD */
+    .perk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-left: 3px solid var(--border-mid);
+      padding: 9px 11px;
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+      position: relative;
+      user-select: none;
+    }
+
+    .perk-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-light);
+    }
+
+    .perk-card.type-pos {
+      border-left-color: rgba(106, 176, 76, 0.45);
+    }
+    .perk-card.type-neg {
+      border-left-color: rgba(207, 70, 70, 0.45);
+    }
+
+    .perk-card.selected.type-pos {
+      background: linear-gradient(90deg, rgba(106, 176, 76, 0.16) 0%, #1c241b 45%, #191e19 100%);
+      border-color: var(--pos-border);
+      border-left: 4px solid var(--pos-color);
+      box-shadow: inset 0 0 14px var(--pos-glow);
+    }
+
+    .perk-card.selected.type-neg {
+      background: linear-gradient(90deg, rgba(207, 70, 70, 0.17) 0%, #261a1a 45%, #1f1919 100%);
+      border-color: var(--neg-border);
+      border-left: 4px solid var(--neg-color);
+      box-shadow: inset 0 0 14px var(--neg-glow);
+    }
+
+    .perk-card.blocked {
+      opacity: 0.42;
+      background: repeating-linear-gradient(
+        -45deg,
+        #16181b,
+        #16181b 8px,
+        #121417 8px,
+        #121417 16px
+      );
+      cursor: not-allowed;
+    }
+    .perk-card.blocked:hover {
+      border-color: var(--border-dim);
+    }
+
+    .perk-icon {
+      width: 42px;
+      height: 42px;
+      background: #101214;
+      border: 1px solid var(--border-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--eft-sand-dim);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .perk-card.selected.type-pos .perk-icon {
+      border-color: var(--pos-color);
+      color: var(--pos-color);
+      background: #121c11;
+    }
+
+    .perk-card.selected.type-neg .perk-icon {
+      border-color: var(--neg-color);
+      color: var(--neg-color);
+      background: #1d1111;
+    }
+
+    .perk-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .perk-info {
+      min-width: 0;
+    }
+
+    .perk-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .perk-name {
+      font-family: var(--font-hud);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--eft-sand-bright);
+      line-height: 1.1;
+    }
+
+    .tag-s2 {
+      font-family: var(--font-hud);
+      font-size: 10px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      background: rgba(91, 174, 240, 0.16);
+      border: 1px solid rgba(91, 174, 240, 0.45);
+      color: #8cc8f7;
+    }
+
+    .tag-selected {
+      font-family: var(--font-hud);
+      font-size: 10px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      background: var(--eft-sand);
+      color: #0e1012;
+      font-weight: 700;
+    }
+
+    .perk-desc {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #b4afa2;
+    }
+
+    .perk-conflict-msg {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--warn-color);
+      font-family: var(--font-hud);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .perk-pts {
+      font-family: var(--font-hud);
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 40px;
+      text-align: center;
+      padding: 4px 7px;
+      border: 1px solid var(--border-mid);
+      background: #101214;
+      letter-spacing: 0.5px;
+      align-self: center;
+    }
+
+    .perk-pts.cost {
+      color: #e06c6c;
+      border-color: rgba(207, 70, 70, 0.35);
+    }
+
+    .perk-pts.gain {
+      color: #7cc95c;
+      border-color: rgba(106, 176, 76, 0.35);
+    }
+
+    /* RIGHT SUMMARY COLUMN */
+    .summary-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .points-hud-box {
+      padding: 14px;
+      background: #101214;
+      border-bottom: 1px solid var(--border-dim);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .points-label {
+      font-family: var(--font-hud);
+      font-size: 12px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--eft-sand-dim);
+      margin-bottom: 2px;
+    }
+
+    .points-big {
+      font-family: var(--font-hud);
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 1px;
+      color: var(--eft-sand-bright);
+      transition: color 0.15s;
+    }
+
+    .points-big.valid-pos { color: var(--pos-color); }
+    .points-big.invalid { color: var(--neg-color); }
+
+    .points-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pb-stat {
+      background: #16181c;
+      border: 1px solid var(--border-dim);
+      padding: 6px 8px;
+    }
+
+    .pb-stat-label {
+      font-family: var(--font-hud);
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--eft-muted);
+    }
+
+    .pb-stat-val {
+      font-family: var(--font-hud);
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .pb-stat-val.gain { color: var(--pos-color); }
+    .pb-stat-val.cost { color: var(--neg-color); }
+
+    .status-banner {
+      margin-top: 10px;
+      padding: 7px 10px;
+      font-family: var(--font-hud);
+      font-size: 13px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      border: 1px solid var(--border-mid);
+      background: #181a1e;
+      color: var(--eft-sand-dim);
+    }
+
+    .status-banner.valid {
+      background: rgba(106, 176, 76, 0.14);
+      border-color: var(--pos-border);
+      color: #9be07b;
+    }
+
+    .status-banner.invalid {
+      background: rgba(207, 70, 70, 0.16);
+      border-color: var(--neg-border);
+      color: #f08686;
+    }
+
+    /* INSPECTOR BOX */
+    .inspector-box {
+      padding: 10px 14px;
+      background: #131518;
+      border-bottom: 1px solid var(--border-dim);
+      min-height: 92px;
+      flex-shrink: 0;
+    }
+
+    .inspector-kicker {
+      font-family: var(--font-hud);
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--eft-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .inspector-title {
+      font-family: var(--font-hud);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--eft-sand-bright);
+      margin-bottom: 3px;
+    }
+
+    .inspector-text {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #b4afa2;
+    }
+
+    .inspector-extra {
+      margin-top: 5px;
+      font-size: 11px;
+      color: #8cc8f7;
+    }
+
+    /* SELECTED PERKS LIST */
+    .selected-header {
+      padding: 8px 14px 6px;
+      font-family: var(--font-hud);
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--eft-sand-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-dim);
+      flex-shrink: 0;
+    }
+
+    .selected-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .selected-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--eft-muted);
+      padding: 20px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .selected-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      background: #1a1d21;
+      border: 1px solid var(--border-dim);
+      border-left: 3px solid var(--border-mid);
+    }
+
+    .selected-item.pos { border-left-color: var(--pos-color); }
+    .selected-item.neg { border-left-color: var(--neg-color); }
+
+    .selected-item-name {
+      font-family: var(--font-hud);
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--eft-sand-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selected-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .selected-item-pts {
+      font-family: var(--font-hud);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .selected-item-pts.cost { color: #e06c6c; }
+    .selected-item-pts.gain { color: #7cc95c; }
+
+    .remove-btn {
+      background: transparent;
+      border: 1px solid var(--border-mid);
+      color: var(--eft-sand-dim);
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .remove-btn:hover {
+      background: var(--neg-dark);
+      border-color: var(--neg-color);
+      color: #fff;
+    }
+
+    /* ACTION BUTTONS */
+    .summary-actions {
+      padding: 12px;
+      background: #111316;
+      border-top: 1px solid var(--border-dim);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .eft-btn {
+      font-family: var(--font-hud);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 9px 12px;
+      border: 1px solid var(--border-light);
+      background: #1d2024;
+      color: var(--eft-sand-bright);
+      cursor: pointer;
+      transition: all 0.13s;
+      text-align: center;
+    }
+
+    .eft-btn:hover {
+      background: #292d33;
+      border-color: var(--eft-sand);
+    }
+
+    .eft-btn.primary {
+      background: var(--eft-sand);
+      color: #0e1012;
+      border-color: var(--eft-sand-bright);
+      grid-column: span 2;
+    }
+
+    .eft-btn.primary:hover {
+      background: var(--eft-sand-bright);
+    }
+
+    .eft-btn.primary:disabled {
+      background: #2b2e32;
+      border-color: #3a3e44;
+      color: #666b73;
+      cursor: not-allowed;
+    }
+
+    .eft-btn.danger:hover {
+      background: var(--neg-dark);
+      border-color: var(--neg-color);
+      color: #ff9c9c;
+    }
+
+    /* GLOBAL MODIFIERS VIEW & PRESETS VIEW */
+    .page-panel {
+      padding: 18px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      overflow-y: auto;
+    }
+
+    .section-banner {
+      background: linear-gradient(90deg, rgba(91, 174, 240, 0.14), rgba(22, 24, 27, 0.95));
+      border: 1px solid rgba(91, 174, 240, 0.35);
+      border-left: 4px solid #5baef0;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-banner h2 {
+      font-family: var(--font-hud);
+      font-size: 22px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--eft-sand-bright);
+      margin-bottom: 4px;
+    }
+
+    .section-banner p {
+      color: #b4afa2;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .global-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .global-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-mid);
+      border-top: 2px solid #5baef0;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .global-card .perk-icon {
+      border-color: rgba(91, 174, 240, 0.45);
+      color: #8cc8f7;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .preset-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-mid);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .preset-title {
+      font-family: var(--font-hud);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--eft-sand-bright);
+    }
+
+    .preset-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .preset-chip {
+      font-family: var(--font-hud);
+      font-size: 12px;
+      padding: 2px 7px;
+      border: 1px solid var(--border-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .preset-chip.pos { background: var(--pos-dark); border-color: var(--pos-border); color: #a7e48b; }
+    .preset-chip.neg { background: var(--neg-dark); border-color: var(--neg-border); color: #f09595; }
+
+    /* TOAST & MODAL */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--eft-sand);
+      color: #0c0d0e;
+      font-family: var(--font-hud);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 9px 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #141619;
+      border: 1px solid var(--eft-sand-dim);
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-head {
+      background: #0d0f11;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-mid);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      font-family: var(--font-hud);
+      font-size: 18px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--eft-sand-bright);
+    }
+
+    .modal-content {
+      padding: 16px;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+
+    .modal-summary-text {
+      background: #0b0c0e;
+      border: 1px solid var(--border-dim);
+      padding: 12px;
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: var(--eft-sand);
+      line-height: 1.5;
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-dim);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1180px) {
+      .perks-grid {
+        grid-template-columns: 1fr 1fr;
+        height: auto;
+      }
+      .hud-column.summary-col {
+        grid-column: span 2;
+      }
+      .perk-list {
+        max-height: 560px;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .perks-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      .hud-column.summary-col {
+        grid-column: span 1;
+      }
+      .search-box {
+        width: 100%;
+      }
+      .eft-tab.disabled-tab {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR (Tarkov Character HUD Style) -->
+  <header class="eft-topbar">
+    <nav class="eft-nav-tabs" aria-label="Tarkov HUD Navigation">
+      <button class="eft-tab disabled-tab" type="button">OVERALL</button>
+      <button class="eft-tab disabled-tab" type="button">GEAR</button>
+      <button class="eft-tab disabled-tab" type="button">HEALTH</button>
+      <button class="eft-tab disabled-tab" type="button">SKILLS</button>
+      <button class="eft-tab active" data-view="perks" type="button">
+        PERKS <span class="tab-pill" id="tabPerksCount">0</span>
+      </button>
+      <button class="eft-tab" data-view="global" type="button">
+        GLOBAL <span class="tab-pill">6</span>
+      </button>
+      <button class="eft-tab" data-view="presets" type="button">
+        BUILDS / PRESETS
+      </button>
+    </nav>
+
+    <div class="eft-topbar-right">
+      <div class="season-badge">
+        <span class="un-dot"></span>
+        <span>SEASON 2: UNTAR CONTROL</span>
+      </div>
+      <div class="lang-switch" title="Idioma das descrições">
+        <button class="lang-btn active" data-lang="pt" type="button">PT-BR</button>
+        <button class="lang-btn" data-lang="en" type="button">EN (WIKI)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOOLBAR (Only visible in Perks tab) -->
+  <div class="hud-toolbar" id="perksToolbar">
+    <div class="toolbar-left">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar perk ou efeito (ex: stamina, kappa, flea...)" />
+      </div>
+
+      <select id="sortSelect" class="hud-select">
+        <option value="default">Ordenar: Padrão Wiki</option>
+        <option value="points-asc">Pontos: Menor → Maior</option>
+        <option value="points-desc">Pontos: Maior → Menor</option>
+        <option value="name">Ordem Alfabética (A–Z)</option>
+        <option value="selected">Selecionados Primeiro</option>
+      </select>
+
+      <label class="toggle-check">
+        <input type="checkbox" id="onlyNewToggle" />
+        <span data-i18n="onlyNew">Apenas novos da Season 2</span>
+      </label>
+
+      <label class="toggle-check">
+        <input type="checkbox" id="ignoreConflictsToggle" />
+        <span data-i18n="ignoreConflicts">Ignorar incompatibilidades</span>
+      </label>
+    </div>
+
+    <div class="toolbar-right">
+      <a href="https://escapefromtarkov.fandom.com/wiki/Season_2:_UNTAR_Control" target="_blank" rel="noopener noreferrer" class="eft-btn" style="padding: 5px 10px; font-size: 12px; text-decoration: none;">
+        ABRIR WIKI ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container">
+
+    <!-- VIEW 1: PERKS SIMULATOR -->
+    <section class="view-section active" id="view-perks">
+      <div class="perks-grid">
+
+        <!-- COLUMN 1: POSITIVE MODIFIERS (PROS) -->
+        <div class="hud-column">
+          <div class="hud-col-header pos-header">
+            <div class="col-title-wrap">
+              <span class="sign-badge pos">+</span>
+              <div>
+                <div class="col-title" data-i18n="posTitle">POSITIVE MODIFIERS (PRÓS)</div>
+                <div class="col-subtitle" data-i18n="posSub">Vantagens pessoais — consomem pontos (-)</div>
+              </div>
+            </div>
+            <div class="col-counter" id="posCounter">0 / 31</div>
+          </div>
+          <div class="perk-list" id="posList"></div>
+        </div>
+
+        <!-- COLUMN 2: NEGATIVE MODIFIERS (CONS) -->
+        <div class="hud-column">
+          <div class="hud-col-header neg-header">
+            <div class="col-title-wrap">
+              <span class="sign-badge neg">-</span>
+              <div>
+                <div class="col-title" data-i18n="negTitle">NEGATIVE MODIFIERS (CONTRAS)</div>
+                <div class="col-subtitle" data-i18n="negSub">Desvantagens pessoais — concedem pontos (+)</div>
+              </div>
+            </div>
+            <div class="col-counter" id="negCounter">0 / 25</div>
+          </div>
+          <div class="perk-list" id="negList"></div>
+        </div>
+
+        <!-- COLUMN 3: SUMMARY & SELECTED PERKS -->
+        <aside class="hud-column summary-col">
+          <div class="hud-col-header sum-header">
+            <div class="col-title-wrap">
+              <div>
+                <div class="col-title" data-i18n="sumTitle">RESUMO DO OPERADOR</div>
+                <div class="col-subtitle" data-i18n="sumSub">Saldo mínimo necessário: 0 pontos</div>
+              </div>
+            </div>
+            <div class="col-counter" id="totalSelectedCount">0 PERKS</div>
+          </div>
+
+          <div class="summary-body">
+            <!-- POINTS DISPLAY -->
+            <div class="points-hud-box">
+              <div class="points-label" data-i18n="pointsBalance">SALDO DE PONTOS</div>
+              <div class="points-big" id="pointsBalance">0</div>
+
+              <div class="points-breakdown">
+                <div class="pb-stat">
+                  <div class="pb-stat-label" data-i18n="earnedLabel">GANHOS (CONTRAS)</div>
+                  <div class="pb-stat-val gain" id="pointsEarned">+0</div>
+                </div>
+                <div class="pb-stat">
+                  <div class="pb-stat-label" data-i18n="spentLabel">GASTOS (PRÓS)</div>
+                  <div class="pb-stat-val cost" id="pointsSpent">0</div>
+                </div>
+              </div>
+
+              <div class="status-banner" id="statusBanner">
+                SELECIONE MODIFICADORES PARA SIMULAR
+              </div>
+            </div>
+
+            <!-- HOVER INSPECTOR -->
+            <div class="inspector-box" id="inspectorBox">
+              <div class="inspector-kicker">
+                <span data-i18n="inspectorHeader">DETALHES DO MODIFICADOR</span>
+                <span id="inspectorMeta">WIKI S2</span>
+              </div>
+              <div class="inspector-title" id="inspectorTitle">PASSE O MOUSE SOBRE UM PERK</div>
+              <div class="inspector-text" id="inspectorText">
+                Clique em qualquer modificador para adicionar ou remover da sua build de temporada. Os pontos negativos (contras) financiam os positivos (prós).
+              </div>
+              <div class="inspector-extra" id="inspectorExtra"></div>
+            </div>
+
+            <!-- SELECTED LIST -->
+            <div class="selected-header">
+              <span data-i18n="selectedListTitle">PERKS SELECIONADOS</span>
+              <span id="selectedBreakdown">0+ / 0-</span>
+            </div>
+            <div class="selected-list" id="selectedList"></div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="summary-actions">
+              <button class="eft-btn primary" id="confirmBuildBtn" type="button" data-i18n="confirmBtn">
+                CONFIRMAR / EXPORTAR BUILD
+              </button>
+              <button class="eft-btn" id="copyLinkBtn" type="button" data-i18n="copyLinkBtn">
+                COPIAR LINK
+              </button>
+              <button class="eft-btn danger" id="resetBtn" type="button" data-i18n="resetBtn">
+                LIMPAR TUDO
+              </button>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: GLOBAL MODIFIERS -->
+    <section class="view-section" id="view-global">
+      <div class="page-panel">
+        <div class="section-banner">
+          <h2 data-i18n="globalBannerTitle">MODIFICADORES GLOBAIS — SEASON 2: UNTAR CONTROL</h2>
+          <p data-i18n="globalBannerDesc">
+            Estes 6 modificadores estão sempre ativos automaticamente para todos os personagens da Season 2. Eles não consomem pontos e não podem ser desativados.
+          </p>
+        </div>
+        <div class="global-grid" id="globalGrid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PRESETS -->
+    <section class="view-section" id="view-presets">
+      <div class="page-panel">
+        <div class="section-banner">
+          <h2 data-i18n="presetBannerTitle">BUILDS SUGERIDAS — SEASON 2: UNTAR CONTROL</h2>
+          <p data-i18n="presetBannerDesc">
+            Carregue uma build balanceada (saldo 0) diretamente no simulador e personalize conforme seu estilo de jogo.
+          </p>
+        </div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL EXPORT BUILD -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="modalTitle">RESUMO DA BUILD — UNTAR CONTROL</h3>
+        <button class="remove-btn" id="closeModalBtn" type="button">×</button>
+      </div>
+      <div class="modal-content">
+        <pre class="modal-summary-text" id="exportText"></pre>
+      </div>
+      <div class="modal-foot">
+        <button class="eft-btn" id="copySummaryBtn" type="button" data-i18n="copyTextBtn">COPIAR TEXTO</button>
+        <button class="eft-btn primary" style="grid-column:auto;" id="closeModalOkBtn" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // ICON LIBRARY (Minimal Tactical SVGs)
+    // =========================================================================
+    const ICONS = {
+      shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L4 5v6c0 5.5 3.4 10.4 8 12 4.6-1.6 8-6.5 8-12V5l-8-3z"/></svg>`,
+      lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`,
+      key: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11.3 12.7L20 4m-3 3l2 2m-4-1l2 2"/></svg>`,
+      user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0113 0"/></svg>`,
+      users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="3.5"/><path d="M3 20a6 6 0 0112 0"/><circle cx="17" cy="8" r="2.5"/><path d="M16 20h5a4 4 0 00-4-4"/></svg>`,
+      wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.3 2.3-2-2 2.3-2.3z"/></svg>`,
+      box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>`,
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>`,
+      search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
+      exit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+      weight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l2 12H4L6 8z"/><path d="M9 8a3 3 0 016 0"/></svg>`,
+      snow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>`,
+      run: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="15" cy="4" r="2"/><path d="M10 21l2-6 3 2v4m-5-9l3-3 3 2 3-2m-8 1l-3 3"/></svg>`,
+      leaf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 4C11 4 4 11 4 20c9 0 16-7 16-16z"/><path d="M4 20l9-9"/></svg>`,
+      drink: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4h10l-1 16H8L7 4z"/><line x1="6" y1="8" x2="18" y2="8"/></svg>`,
+      fish: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-6 11-6c4 0 7 3 9 6-2 3-5 6-9 6-7 0-11-6-11-6z"/><circle cx="16" cy="11" r="1"/></svg>`,
+      bolt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      money: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="12" cy="12" r="3"/></svg>`,
+      target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>`,
+      food: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3v18M11 3v6a2 2 0 01-4 0V3M17 3v18m0-12c2 0 3-2 3-4s-1-2-3-2"/></svg>`,
+      blood: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>`,
+      star: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>`,
+      bone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 4a2.5 2.5 0 012.5 2.5c0 .7-.3 1.3-.7 1.8.5.5.7 1.1.7 1.7a2.5 2.5 0 01-4.3 1.7l-4.5 4.5a2.5 2.5 0 11-3.5 3.5 2.5 2.5 0 11-1.7-4.3l4.5-4.5a2.5 2.5 0 113.5-3.5A2.5 2.5 0 0117 4z"/></svg>`,
+      clover: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="3"/><circle cx="17" cy="12" r="3"/><circle cx="7" cy="12" r="3"/><path d="M12 13v8"/></svg>`,
+      ear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 10a6 6 0 0112 0c0 4-3 5-3 8a2.5 2.5 0 01-5 0"/><path d="M10 10a2 2 0 014 0c0 1.5-1.5 2-1.5 3.5"/></svg>`,
+      voice: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a9 9 0 010 14"/></svg>`,
+      hand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 13V5a1.5 1.5 0 013 0v6m0-5a1.5 1.5 0 013 0v5m0-4a1.5 1.5 0 013 0v7a6 6 0 01-12 0v-4a1.5 1.5 0 013 0"/></svg>`,
+      skull: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="10" r="7"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="9.5" r="1"/><path d="M9 17v3h6v-3"/></svg>`,
+      clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`,
+      medkit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="1"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/></svg>`,
+      pill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg>`,
+      ban: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>`,
+      globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>`
+    };
+
+    // =========================================================================
+    // DATA: SEASON 2 — UNTAR CONTROL (6 Global + 31 Positive + 25 Negative)
+    // =========================================================================
+    const GLOBAL_MODIFIERS = [
+      {
+        id: 'untar_control',
+        name: 'UNTAR Control',
+        icon: 'globe',
+        descEn: "UN troops appear throughout Tarkov. They're hostile to all Scavs, as well as to PMCs who break the rules. UN troops control various areas across locations, store supplies in caches, and deliver supplies via airdrops.",
+        descPt: 'Tropas da ONU aparecem por toda Tarkov. São hostis a todos os Scavs e aos PMCs que quebrarem as regras. Controlam áreas nos mapas, guardam suprimentos em caches e realizam airdrops.'
+      },
+      {
+        id: 'tough_times',
+        name: 'Tough Times',
+        icon: 'exit',
+        descEn: 'Access to extracts is limited. At the start of the season, the Player Scav respawn timer is significantly increased.',
+        descPt: 'O acesso às extrações dos mapas é limitado. No início da temporada, o tempo de recarga (cooldown) para jogar de Scav é significativamente maior.'
+      },
+      {
+        id: 'peace_market',
+        name: 'Peace Market',
+        icon: 'money',
+        descEn: "Flea Market becomes available to all players after completing Peacekeeper's global task. Minimal restrictions on listing items. Only Euros are accepted on the market.",
+        descPt: 'O Flea Market é liberado para todos após concluir a tarefa global do Peacekeeper. Restrições mínimas para anunciar itens. Apenas Euros são aceitos nas transações.'
+      },
+      {
+        id: 'no_insurance',
+        name: 'No Insurance',
+        icon: 'ban',
+        descEn: "Insurance is unavailable. The only exception is the Peacekeeper's Insurance modifier.",
+        descPt: "O seguro de equipamentos está indisponível. A única exceção é escolher o modificador pessoal Peacekeeper's Insurance."
+      },
+      {
+        id: 'supply_shortage',
+        name: 'Supply Shortage',
+        icon: 'box',
+        descEn: 'Tarkov is experiencing shortages of food, medical supplies, large backpacks, and explosives. Valuable items in these categories are no longer sold by most traders; Peacekeeper sells some of them.',
+        descPt: 'Tarkov sofre escassez de comida, suprimentos médicos, mochilas grandes e explosivos. A maioria dos comerciantes deixou de vender itens valiosos dessas categorias (Peacekeeper vende alguns).'
+      },
+      {
+        id: 'smart_pmcs',
+        name: 'Smart PMCs',
+        icon: 'star',
+        descEn: 'Skill progression speed is increased by 25%. Stacks with any personal modifier that speeds up skill leveling.',
+        descPt: 'A velocidade de progressão de habilidades aumenta em 25%. Acumula com modificadores pessoais de ganho de skill.'
+      }
+    ];
+
+    const MODIFIERS = [
+      // ==================== 31 POSITIVE MODIFIERS (PROS) ====================
+      {
+        id: 'lockpicker',
+        name: 'Lockpicker',
+        type: 'pos',
+        points: -1,
+        isNew: true,
+        icon: 'lock',
+        descEn: 'Unlock the ability to pick padlocks on doors and containers using a multitool.',
+        descPt: 'Desbloqueia a habilidade de abrir cadeados em portas e contêineres usando uma Multitool (Leatherman).',
+        notePt: 'Novo na Season 2. Permite abrir certos cadeados sem precisar da chave usando uma Multitool.',
+        noteEn: 'New in Season 2. Lets you bypass padlocked doors and containers with a Leatherman Multitool.',
+        conflicts: []
+      },
+      {
+        id: 'introvert',
+        name: 'Introvert',
+        type: 'pos',
+        points: -1,
+        isNew: true,
+        icon: 'user',
+        descEn: 'Skill progression speed is increased by 30% when playing solo.',
+        descPt: 'A velocidade de progressão das habilidades aumenta em 30% quando estiver jogando solo.',
+        notePt: 'Excelente custo-benefício para quem joga sozinho; acumula com Smart PMCs (+25%).',
+        noteEn: 'High value for solo players; stacks with the Smart PMCs (+25%) global modifier.',
+        conflicts: ['extrovert', 'average', 'incompetent']
+      },
+      {
+        id: 'tap_rack_roll',
+        name: 'Tap, Rack, Roll',
+        type: 'pos',
+        points: -1,
+        isNew: true,
+        icon: 'wrench',
+        descEn: 'Start with the Troubleshooting skill at level 40. Malfunction clearing no longer requires inspection.',
+        descPt: 'Começa com a habilidade Troubleshooting no nível 40. Limpar falhas na arma não exige mais inspecionar antes.',
+        notePt: 'Novo na Season 2. Ótima sinergia com No Repairs (+2) quando armas perdem durabilidade.',
+        noteEn: 'New in Season 2. Great synergy with No Repairs (+2) when using lower-durability weapons.',
+        conflicts: ['average']
+      },
+      {
+        id: 'enhanced_secure_container',
+        name: 'Enhanced Secure Container',
+        type: 'pos',
+        points: -2,
+        isNew: true,
+        icon: 'box',
+        descEn: 'Start with Secure Container Epsilon X with the ability to retain the FiR status of items inside even after death.',
+        descPt: 'Começa com o contêiner seguro Epsilon X (8 slots), que mantém o status Found in Raid (FiR) dos itens dentro dele mesmo após morrer.',
+        notePt: 'Um dos melhores perks da Season 2 para quests e itens raros sem seguro.',
+        noteEn: 'One of the strongest Season 2 picks for protecting FiR quest items and valuables.',
+        conflicts: ['kappa_protocol', 'broken_secure_container']
+      },
+      {
+        id: 'fast_crafting',
+        name: 'Fast Crafting',
+        type: 'pos',
+        points: -2,
+        isNew: true,
+        icon: 'wrench',
+        descEn: "Start with the Crafting skill at level 40. This skill's progression speed is increased by 100%.",
+        descPt: 'Começa com a habilidade Crafting no nível 40 e com velocidade de progressão aumentada em 100%.',
+        notePt: 'Acelera muito a chegada ao nível Elite (51) para liberar o 2º slot simultâneo de craft no Hideout.',
+        noteEn: 'Quickly reaches Elite Crafting (51) to unlock dual simultaneous crafts in the Hideout.',
+        conflicts: ['average']
+      },
+      {
+        id: 'refs_builders',
+        name: "Ref's Builders",
+        type: 'pos',
+        points: -2,
+        isNew: true,
+        icon: 'home',
+        descEn: 'Build Hideout zones with GP coins and Lega Medals.',
+        descPt: 'Permite construir zonas do Hideout usando GP Coins e Lega Medals.',
+        notePt: 'Muito útil para quem transfere GP Coins e Lega Medals do Escape from Tarkov: Arena.',
+        noteEn: 'Especially strong for players transferring GP Coins and Lega Medals from EFT: Arena.',
+        conflicts: []
+      },
+      {
+        id: 'kleptomaniac',
+        name: 'Kleptomaniac',
+        type: 'pos',
+        points: -2,
+        isNew: true,
+        icon: 'search',
+        descEn: "Start with the Search skill at level 40. This skill's progression speed is increased by 100%.",
+        descPt: 'Começa com a habilidade Search no nível 40 e com velocidade de progressão aumentada em 100%.',
+        notePt: 'Chega rapidamente ao nível Elite de Search, permitindo vasculhar dois compartimentos ao mesmo tempo.',
+        noteEn: 'Fast path to Elite Search (level 51) for searching two containers/pockets simultaneously.',
+        conflicts: ['average']
+      },
+      {
+        id: 'friends_extract',
+        name: "Friend's Extract",
+        type: 'pos',
+        points: -2,
+        isNew: true,
+        icon: 'exit',
+        descEn: 'One additional Scav extract is available in every PMC raid (if the location has them).',
+        descPt: 'Disponibiliza 1 extração adicional de Scav em toda raid de PMC (se o mapa possuir extrações de Scav).',
+        notePt: 'Ajuda a compensar o modificador global Tough Times, que restringe as extrações.',
+        noteEn: 'Directly counters the Tough Times global modifier that limits standard PMC extracts.',
+        conflicts: []
+      },
+      {
+        id: 'heavyweight',
+        name: 'Heavyweight',
+        type: 'pos',
+        points: -2,
+        isNew: true,
+        icon: 'weight',
+        descEn: 'Movement speed is reduced by 5%. Maximum carry weight is increased by 30 kg (overweight threshold increased by 5 kg).',
+        descPt: 'Velocidade de movimento reduzida em 5%. Peso máximo carregado aumentado em +30 kg (limite de sobrepeso aumentado em +5 kg).',
+        notePt: 'Ótimo para loot pesado, mas aplica penalidade permanente de -5% de velocidade.',
+        noteEn: 'Great for heavy loot runs, though it carries a permanent 5% movement speed penalty.',
+        conflicts: ['sprinter']
+      },
+      {
+        id: 'cold_blooded',
+        name: 'Cold-Blooded',
+        type: 'pos',
+        points: -4,
+        isNew: true,
+        icon: 'snow',
+        descEn: 'Your in-raid body temperature is lower, making you significantly harder to see with thermal optics.',
+        descPt: 'Sua temperatura corporal em raid é menor, tornando você significativamente mais difícil de detectar com miras térmicas.',
+        notePt: 'Reduz assinatura térmica contra FLIR, REAP-IR e miras térmicas similares.',
+        noteEn: 'Reduces thermal signature against FLIR, REAP-IR, and other thermal optics.',
+        conflicts: []
+      },
+      {
+        id: 'advanced_hideout',
+        name: 'Advanced Hideout',
+        type: 'pos',
+        points: -4,
+        isNew: true,
+        icon: 'home',
+        descEn: 'Start with pre-built Hideout zones: Bitcoin Farm, Gym, Scav Case, and more.',
+        descPt: 'Começa a temporada com várias zonas do Hideout já construídas, incluindo Bitcoin Farm, Gym, Scav Case e outras.',
+        notePt: 'Acelera drasticamente a economia inicial, já que não existe mais o global No FiR for Hideout.',
+        noteEn: 'Massive early-wipe economic boost since Season 1 No-FiR Hideout global is gone.',
+        conflicts: []
+      },
+      {
+        id: 'peacekeepers_insurance',
+        name: "Peacekeeper's Insurance",
+        type: 'pos',
+        points: -4,
+        isNew: true,
+        icon: 'shield',
+        descEn: 'Peacekeeper provides gear insurance service for Euros.',
+        descPt: 'Peacekeeper oferece serviço de seguro de equipamentos pago em Euros.',
+        notePt: 'Única maneira de segurar itens na Season 2 devido ao modificador global No Insurance.',
+        noteEn: 'The only way to insure gear in Season 2 under the No Insurance global modifier.',
+        conflicts: []
+      },
+      {
+        id: 'marathon_runner',
+        name: 'Marathon Runner',
+        type: 'pos',
+        points: -5,
+        isNew: false,
+        icon: 'run',
+        descEn: 'Arm and leg stamina is consumed 25% slower.',
+        descPt: 'A estamina dos braços e das pernas é consumida 25% mais devagar.',
+        notePt: 'Na Season 2 passou de 20% (-3 pts) para 25% (-5 pts).',
+        noteEn: 'Buffed in Season 2 from 20% (-3 pts) to 25% (-5 pts).',
+        conflicts: ['sprinter', 'exhaustion']
+      },
+      {
+        id: 'safecracker',
+        name: 'Safecracker',
+        type: 'pos',
+        points: -4,
+        isNew: false,
+        icon: 'key',
+        descEn: 'Mechanical keys and keycards have a 50% chance not to lose durability when used.',
+        descPt: 'Chaves mecânicas e cartões (keycards) têm 50% de chance de não perder durabilidade ao serem usados.',
+        notePt: 'Na Season 2 passou a incluir keycards com 50% de chance (antes 25% só em chaves mecânicas).',
+        noteEn: 'Season 2 buffed this to 50% and expanded it to include keycards.',
+        conflicts: []
+      },
+      {
+        id: 'bushborne',
+        name: 'Bushborne',
+        type: 'pos',
+        points: -4,
+        isNew: false,
+        icon: 'leaf',
+        descEn: "Walking in vegetation generates 75% less noise and doesn't inflict movement slowdown.",
+        descPt: 'Andar na vegetação gera 75% menos barulho e não aplica redução de velocidade de movimento.',
+        notePt: 'Forte em Woods, Shoreline, Lighthouse e Customs. Na S2 remove totalmente o slow em arbustos.',
+        noteEn: 'Strong on Woods, Shoreline, Lighthouse, and Customs; completely removes bush slowdown.',
+        conflicts: []
+      },
+      {
+        id: 'juice_time',
+        name: 'Juice Time',
+        type: 'pos',
+        points: -1,
+        isNew: false,
+        icon: 'drink',
+        descEn: 'Consuming a juice drink grants the Painkiller effect for 240 seconds.',
+        descPt: 'Consumir qualquer suco concede o efeito de Analgésico (Painkiller) por 240 segundos.',
+        notePt: 'Excelente opção barata de 1 ponto durante a escassez médica (Supply Shortage).',
+        noteEn: 'Great 1-point utility pick during the Supply Shortage of medical items.',
+        conflicts: []
+      },
+      {
+        id: 'sailors_nostalgia',
+        name: "Sailor's Nostalgia",
+        type: 'pos',
+        points: -2,
+        isNew: false,
+        icon: 'fish',
+        descEn: 'Consuming canned fish grants the Health Regeneration (+1) effect for 600 seconds.',
+        descPt: 'Consumir peixe enlatado concede o efeito de Regeneração de Vida (+1) por 600 segundos (10 minutos).',
+        notePt: 'Equivale a um Propital contínuo de 10 minutos; muito útil com Supply Shortage.',
+        noteEn: '10 full minutes of passive health regeneration per canned fish.',
+        conflicts: []
+      },
+      {
+        id: 'youth',
+        name: 'Youth',
+        type: 'pos',
+        points: -6,
+        isNew: false,
+        icon: 'bolt',
+        descEn: 'Energy is consumed 20% slower. Arm and leg stamina is increased by 25 points.',
+        descPt: 'Energia é consumida 20% mais devagar. A estamina máxima de braços e pernas aumenta em +25 pontos.',
+        notePt: 'Na Season 2 o bônus de estamina subiu de +10 para +25 pontos.',
+        noteEn: 'Stamina pool bonus increased from +10 (S1) to +25 (S2).',
+        conflicts: ['polyphagia', 'exhaustion', 'chronic_fatigue']
+      },
+      {
+        id: 'street_tax',
+        name: 'Street Tax',
+        type: 'pos',
+        points: -2,
+        isNew: false,
+        icon: 'money',
+        descEn: 'Once per week, some Scavs pay you for protection.',
+        descPt: 'Uma vez por semana, alguns Scavs pagam taxa de proteção para você.',
+        notePt: 'Segundo a Wiki, o Fence envia semanalmente 150.000 Rublos, $1.000 Dólares e €1.000 Euros.',
+        noteEn: 'Per the EFT Wiki, Fence sends 150,000 Roubles, $1,000, and €1,000 every week.',
+        conflicts: []
+      },
+      {
+        id: 'the_tarkov_shooter',
+        name: 'The Tarkov Shooter',
+        type: 'pos',
+        points: -2,
+        isNew: false,
+        icon: 'target',
+        descEn: 'Start with the Bolt-action Rifles skill at level 51.',
+        descPt: 'Começa a temporada com a habilidade Bolt-action Rifles no nível 51 (Elite).',
+        notePt: 'Já inicia no nível Elite (51) na Season 2, garantindo mira firme e recarga rápida em snipers.',
+        noteEn: 'Starts directly at Elite level 51 in Season 2.',
+        conflicts: ['average']
+      },
+      {
+        id: 'diet',
+        name: 'Diet',
+        type: 'pos',
+        points: -1,
+        isNew: false,
+        icon: 'food',
+        descEn: 'All provisions consume 50% less resource.',
+        descPt: 'Todas as provisões (comidas e bebidas) consomem 50% menos usos/recurso.',
+        notePt: 'Custa apenas 1 ponto na Season 2; dobra a durabilidade de comidas e bebidas.',
+        noteEn: 'Only 1 point in Season 2; effectively doubles provision uses.',
+        conflicts: []
+      },
+      {
+        id: 'hercules',
+        name: 'Hercules',
+        type: 'pos',
+        points: -6,
+        isNew: false,
+        icon: 'weight',
+        descEn: 'Start with the Strength and Endurance skills at level 20.',
+        descPt: 'Começa a temporada com as habilidades Strength (Força) e Endurance (Resistência) no nível 20.',
+        notePt: 'Pula as semanas mais lentas do early wipe (subiu do nível 15 para nível 20 na S2).',
+        noteEn: 'Bumped from level 15 (S1) to level 20 Strength & Endurance in Season 2.',
+        conflicts: ['average']
+      },
+      {
+        id: 'sprinter',
+        name: 'Sprinter',
+        type: 'pos',
+        points: -4,
+        isNew: false,
+        icon: 'run',
+        descEn: 'Running speed is increased by 15%.',
+        descPt: 'A velocidade de corrida (sprint) aumenta em 15%.',
+        notePt: 'Bônus triplicado em relação à Season 1 (antes 5%, agora 15% por 4 pontos).',
+        noteEn: 'Sprint bonus tripled from 5% (S1) to 15% (S2).',
+        conflicts: ['marathon_runner', 'third_leg', 'heavyweight']
+      },
+      {
+        id: 'thrombophilia',
+        name: 'Thrombophilia',
+        type: 'pos',
+        points: -6,
+        isNew: false,
+        icon: 'blood',
+        descEn: 'Bleeding chance is decreased by 100%.',
+        descPt: 'A chance de sofrer sangramento é reduzida em 100% (imunidade total a sangramentos).',
+        notePt: 'Imunidade completa a sangramento leve e pesado — enorme economia médica em PvP.',
+        noteEn: 'Complete immunity to both light and heavy bleeds.',
+        conflicts: ['hemophilia', 'coagulopathy']
+      },
+      {
+        id: 'prodigy',
+        name: 'Prodigy',
+        type: 'pos',
+        points: -4,
+        isNew: false,
+        icon: 'star',
+        descEn: 'Skill progression speed is increased by 20%.',
+        descPt: 'A velocidade de progressão de todas as habilidades aumenta em 20%.',
+        notePt: 'Funciona tanto solo quanto em grupo e acumula com Smart PMCs (+25%).',
+        noteEn: 'Applies solo or in squads and stacks with Smart PMCs (+25%).',
+        conflicts: ['average', 'incompetent']
+      },
+      {
+        id: 'hypodipsia',
+        name: 'Hypodipsia',
+        type: 'pos',
+        points: -2,
+        isNew: false,
+        icon: 'drink',
+        descEn: 'Hydration is consumed 50% slower.',
+        descPt: 'A hidratação é consumida 50% mais devagar.',
+        notePt: 'Melhorado na Season 2 (era 20%, agora 50% mais lento).',
+        noteEn: 'Buffed in Season 2 from 20% to 50% slower hydration drain.',
+        conflicts: ['polydipsia']
+      },
+      {
+        id: 'polyphagia',
+        name: 'Polyphagia',
+        type: 'pos',
+        points: -2,
+        isNew: false,
+        icon: 'food',
+        descEn: 'Energy is consumed 45% slower.',
+        descPt: 'A energia é consumida 45% mais devagar.',
+        notePt: 'Melhorado na Season 2 (era 20%, agora 45% mais lento).',
+        noteEn: 'Buffed in Season 2 from 20% to 45% slower energy drain.',
+        conflicts: ['youth', 'chronic_fatigue']
+      },
+      {
+        id: 'sturdy_bones',
+        name: 'Sturdy Bones',
+        type: 'pos',
+        points: -2,
+        isNew: false,
+        icon: 'bone',
+        descEn: 'Limb fracture chance is decreased by 50%. Falling from heights deals 30% less damage.',
+        descPt: 'A chance de fraturar membros diminui em 50%. Quedas de altura causam 30% menos dano.',
+        notePt: 'Mais barato e mais forte na Season 2 (de -3 pts para -2 pts).',
+        noteEn: 'Cheaper and stronger than Season 1 (-2 pts, 50% fracture reduction, 30% less fall damage).',
+        conflicts: ['osteoporosis']
+      },
+      {
+        id: 'average',
+        name: 'Average',
+        type: 'pos',
+        points: -8,
+        isNew: false,
+        icon: 'user',
+        descEn: 'All character skills are set to level 30 but cannot be leveled further.',
+        descPt: 'Todas as habilidades do personagem são fixadas no nível 30 e não podem subir de nível além disso.',
+        notePt: 'Reduzido de 12 para 8 pontos e elevado do nível 25 para 30 na Season 2.',
+        noteEn: 'Lowered to 8 points and raised to level 30 in Season 2.',
+        conflicts: ['the_tarkov_shooter', 'hercules', 'prodigy', 'incompetent', 'introvert', 'extrovert', 'fast_crafting', 'kleptomaniac', 'tap_rack_roll']
+      },
+      {
+        id: 'kappa_protocol',
+        name: 'Kappa Protocol',
+        type: 'pos',
+        points: -8,
+        isNew: false,
+        icon: 'box',
+        descEn: 'Start with Secure Container Kappa.',
+        descPt: 'Começa a temporada já com o contêiner seguro Kappa (12 slots — 3x4).',
+        notePt: 'Baixou de 12 para 8 pontos na Season 2. Não preserva FiR após morte (diferente do Epsilon X).',
+        noteEn: 'Dropped from 12 to 8 points in Season 2. Offers 12 slots, but no FiR preservation on death.',
+        conflicts: ['enhanced_secure_container', 'broken_secure_container']
+      },
+      {
+        id: 'lucky',
+        name: 'Lucky',
+        type: 'pos',
+        points: -1,
+        isNew: false,
+        icon: 'clover',
+        descEn: 'Audentes fortuna iuvat!',
+        descPt: 'Audentes fortuna iuvat! ("A sorte favorece os audazes" — inclina eventos de RNG a seu favor).',
+        notePt: 'Efeito oculto ligado a resultados aleatórios (RNG) positivos no jogo.',
+        noteEn: 'Hidden modifier tilting favorable RNG outcomes.',
+        conflicts: ['unlucky']
+      },
+
+      // ==================== 25 NEGATIVE MODIFIERS (CONS) ====================
+      {
+        id: 'extrovert',
+        name: 'Extrovert',
+        type: 'neg',
+        points: 3,
+        isNew: true,
+        icon: 'users',
+        descEn: 'Skill progression speed is decreased by 30% when playing solo.',
+        descPt: 'A velocidade de progressão de habilidades diminui em 30% quando estiver jogando solo.',
+        notePt: 'Praticamente 3 pontos grátis se você joga sempre em dupla ou squad.',
+        noteEn: 'Essentially 3 free points if you almost always raid in duos or squads.',
+        conflicts: ['introvert', 'average', 'incompetent']
+      },
+      {
+        id: 'schizo',
+        name: 'Schizo',
+        type: 'neg',
+        points: 2,
+        isNew: true,
+        icon: 'ear',
+        descEn: 'Your character occasionally hears phantom sounds.',
+        descPt: 'Seu personagem ocasionalmente ouve sons fantasma (passos, barulhos aleatórios) durante a raid.',
+        notePt: 'Novo na Season 2. Pode confundir em momentos de stealth, mas não afeta atributos físicos.',
+        noteEn: 'New in Season 2. Psychological/audio distraction without direct combat stat penalties.',
+        conflicts: []
+      },
+      {
+        id: 'no_repairs',
+        name: 'No Repairs',
+        type: 'neg',
+        points: 2,
+        isNew: true,
+        icon: 'wrench',
+        descEn: 'Items cannot be repaired through traders.',
+        descPt: 'Itens não podem ser reparados através dos comerciantes (Traders).',
+        notePt: 'Kits de reparo de arma e armadura (Weapon/Armor Repair Kits) continuam funcionando normalmente.',
+        noteEn: 'Weapon and Armor Repair Kits still work normally.',
+        conflicts: []
+      },
+      {
+        id: 'loose_tongue',
+        name: 'Loose Tongue',
+        type: 'neg',
+        points: 2,
+        isNew: true,
+        icon: 'voice',
+        descEn: 'Your character occasionally does a voice line after performing any action.',
+        descPt: 'Seu personagem solta uma fala (voice line) aleatoriamente após realizar qualquer ação.',
+        notePt: 'Pode entregar sua posição em emboscadas solo; mais tolerável em squads agressivos.',
+        noteEn: 'Risky for stealthy solo players; much easier to handle in aggressive squads.',
+        conflicts: []
+      },
+      {
+        id: 'three_fingered',
+        name: 'Three-Fingered',
+        type: 'neg',
+        points: 2,
+        isNew: true,
+        icon: 'hand',
+        descEn: '15% chance of dropping a magazine when reloading.',
+        descPt: '15% de chance de derrubar o carregador no chão ao recarregar a arma.',
+        notePt: 'O carregador derrubado faz som ao cair no chão, permitindo pegá-lo de volta.',
+        noteEn: 'Dropped mags play an audible floor hit sound so you can pick them back up.',
+        conflicts: []
+      },
+      {
+        id: 'no_love_from_fence',
+        name: 'No Love From Fence',
+        type: 'neg',
+        points: 2,
+        isNew: true,
+        icon: 'skull',
+        descEn: 'Start with Fence reputation at -7.0.',
+        descPt: 'Começa a temporada com reputação -7.0 com o Fence.',
+        notePt: 'Ótima combinação com No Scav Runs (+3) se você não pretende jogar de Scav nem depender de car extracts baratas.',
+        noteEn: 'Pairs naturally with No Scav Runs (+3) if you do not play Player Scav.',
+        conflicts: []
+      },
+      {
+        id: 'zero_to_hero',
+        name: 'Zero to Hero',
+        type: 'neg',
+        points: 2,
+        isNew: true,
+        icon: 'box',
+        descEn: 'Start with an empty character, no bonus items.',
+        descPt: 'Começa a temporada com o personagem e stash vazios, sem os itens iniciais de bônus.',
+        notePt: 'Afeta apenas o início da temporada; depois de algumas raids o impacto desaparece.',
+        noteEn: 'Only hurts your very first raids; zero long-term penalty once you build your stash.',
+        conflicts: []
+      },
+      {
+        id: 'shaky_aim',
+        name: 'Shaky Aim',
+        type: 'neg',
+        points: 3,
+        isNew: true,
+        icon: 'target',
+        descEn: 'Aiming for more than 3 seconds causes hand tremors, pain, and tunnel vision.',
+        descPt: 'Mirar (ADS) por mais de 3 segundos causa tremores nas mãos, dor e visão em túnel.',
+        notePt: 'Muito punitivo para snipers e quem segura ângulos; exige estilo rápido ou hip-fire.',
+        noteEn: 'Very punishing for sniping or holding angles; forces quick-scoping or point-fire.',
+        conflicts: []
+      },
+      {
+        id: 'no_scav_runs',
+        name: 'No Scav Runs',
+        type: 'neg',
+        points: 3,
+        isNew: true,
+        icon: 'ban',
+        descEn: 'Unable to play as a Scav.',
+        descPt: 'Impossível jogar como Player Scav durante a temporada.',
+        notePt: 'Como tropas UNTAR atacam Scavs e Tough Times aumenta o cooldown de Scav, é uma ótima fonte de +3 pts.',
+        noteEn: 'High value +3 pts since UNTAR troops are hostile to Scavs and Scav cooldown is already increased.',
+        conflicts: []
+      },
+      {
+        id: 'deadline',
+        name: 'Deadline',
+        type: 'neg',
+        points: 4,
+        isNew: true,
+        icon: 'clock',
+        descEn: 'You must reach any ending within 30 days. Failure to meet the deadline results in a wipe for the seasonal character.',
+        descPt: 'Você precisa alcançar qualquer final em até 30 dias. Se não cumprir o prazo, seu personagem da temporada sofre um WIPE.',
+        notePt: 'Extremamente arriscado — recomendado apenas para speedrunners hardcore.',
+        noteEn: 'High-stakes speedrun modifier; failing the 30-day timer wipes your seasonal PMC.',
+        conflicts: []
+      },
+      {
+        id: 'coagulopathy',
+        name: 'Coagulopathy',
+        type: 'neg',
+        points: 3,
+        isNew: true,
+        icon: 'blood',
+        descEn: 'Any bleeding immediately becomes a Heavy Bleeding.',
+        descPt: 'Qualquer sangramento sofrido se transforma imediatamente em Sangramento Intenso (Heavy Bleeding).',
+        notePt: 'Exige carregar vários hemostáticos/torniquetes, especialmente difícil com Supply Shortage.',
+        noteEn: 'Forces heavy reliance on tourniquets/hemostats during a medical Supply Shortage.',
+        conflicts: ['thrombophilia']
+      },
+      {
+        id: 'hemophilia',
+        name: 'Hemophilia',
+        type: 'neg',
+        points: 2,
+        isNew: false,
+        icon: 'blood',
+        descEn: 'Bleeding chance is increased by 70%.',
+        descPt: 'A chance de sofrer sangramento aumenta em 70%.',
+        notePt: 'Ficou mais severo na Season 2 (antes 25%, agora 70%).',
+        noteEn: 'Increased from 25% (S1) to 70% (S2).',
+        conflicts: ['thrombophilia']
+      },
+      {
+        id: 'osteoporosis',
+        name: 'Osteoporosis',
+        type: 'neg',
+        points: 2,
+        isNew: false,
+        icon: 'bone',
+        descEn: 'Limb fracture chance is increased by 50%. Falling from heights deals 50% more damage.',
+        descPt: 'A chance de fraturar membros aumenta em 50%. Quedas de altura causam 50% mais dano.',
+        notePt: 'Carregue sempre talas (Alu Splint) extras e evite saltos de locais altos.',
+        noteEn: 'Bring extra Alu Splints and avoid dropping from ledges.',
+        conflicts: ['sturdy_bones']
+      },
+      {
+        id: 'exhaustion',
+        name: 'Exhaustion',
+        type: 'neg',
+        points: 5,
+        isNew: false,
+        icon: 'bolt',
+        descEn: 'Arm and leg stamina is reduced by 20 points.',
+        descPt: 'A estamina máxima dos braços e pernas é reduzida em 20 pontos.',
+        notePt: 'Rende 5 pontos, mas reduz bastante a capacidade de correr e segurar mira.',
+        noteEn: 'Pays +5 points at the cost of significantly reduced sprint and ADS endurance.',
+        conflicts: ['youth', 'marathon_runner']
+      },
+      {
+        id: 'well_that_hurt',
+        name: 'Well That Hurt!',
+        type: 'neg',
+        points: 1,
+        isNew: false,
+        icon: 'medkit',
+        descEn: 'All medkit uses consume 33% more resource.',
+        descPt: 'Todos os usos de kits médicos (medkits) consomem 33% mais recurso.',
+        notePt: 'Na Season 2 subiu de 25% para 33% e passou a dar +1 ponto.',
+        noteEn: 'Adjusted to 33% more medkit consumption for +1 point in Season 2.',
+        conflicts: []
+      },
+      {
+        id: 'incompetent',
+        name: 'Incompetent',
+        type: 'neg',
+        points: 8,
+        isNew: false,
+        icon: 'skull',
+        descEn: 'Skill progression speed is decreased by 100%.',
+        descPt: 'A velocidade de progressão das habilidades é reduzida em 100%.',
+        notePt: 'Dá +8 pontos, mas anula quase totalmente o ganho de skills (mesmo com Smart PMCs +25%).',
+        noteEn: 'Grants +8 points at the cost of massively crippling skill leveling.',
+        conflicts: ['average', 'prodigy', 'introvert', 'extrovert']
+      },
+      {
+        id: 'polydipsia',
+        name: 'Polydipsia',
+        type: 'neg',
+        points: 1,
+        isNew: false,
+        icon: 'drink',
+        descEn: 'Hydration is consumed 25% faster.',
+        descPt: 'A hidratação é consumida 25% mais rápido.',
+        notePt: 'Fácil de contornar levando uma garrafa de água ou suco extra por raid.',
+        noteEn: 'Easy to manage by bringing one extra drink per raid.',
+        conflicts: ['hypodipsia']
+      },
+      {
+        id: 'chronic_fatigue',
+        name: 'Chronic Fatigue Syndrome',
+        type: 'neg',
+        points: 1,
+        isNew: false,
+        icon: 'food',
+        descEn: 'Energy is consumed 20% faster.',
+        descPt: 'A energia é consumida 20% mais rápido.',
+        notePt: 'Fácil de gerenciar levando comida extra ou combinando com Diet (-1).',
+        noteEn: 'Manageable with an extra snack per raid or paired with Diet (-1).',
+        conflicts: ['youth', 'polyphagia']
+      },
+      {
+        id: 'personality_vacuum',
+        name: 'Personality Vacuum',
+        type: 'neg',
+        points: 6,
+        isNew: false,
+        icon: 'money',
+        descEn: 'Charisma skill cannot be increased. All trader items and services cost 50% more.',
+        descPt: 'A habilidade Charisma não pode subir de nível. Todos os itens e serviços dos comerciantes custam 50% mais caro.',
+        notePt: 'Subiu de +2 pts (20%) na S1 para +6 pts (50%) na Season 2.',
+        noteEn: 'Increased from +2 pts (20%) to +6 pts (50% price hike) in Season 2.',
+        conflicts: []
+      },
+      {
+        id: 'dr_jekyll',
+        name: 'Dr. Jekyll',
+        type: 'neg',
+        points: 2,
+        isNew: false,
+        icon: 'blood',
+        descEn: 'After gaining the Fresh Wound status, it cannot be removed until the end of the raid.',
+        descPt: 'Após receber o status Fresh Wound (ferida recente), ele não pode ser removido até o fim da raid.',
+        notePt: 'Qualquer corrida ou esforço pode reabrir sangramentos até você extrair.',
+        noteEn: 'Sprinting or heavy actions risk reopening bleeds until extraction.',
+        conflicts: []
+      },
+      {
+        id: 'allergic',
+        name: 'Allergic',
+        type: 'neg',
+        points: 2,
+        isNew: false,
+        icon: 'pill',
+        descEn: 'Become allergic to 4 random items from the Provisions or Medication category.',
+        descPt: 'Torna seu personagem alérgico a 4 itens aleatórios de Provisões ou Medicamentos.',
+        notePt: 'Definido na criação do personagem (pode testar em Practice Mode). Causa 3 efeitos negativos aleatórios (dor, tremor, visão túnel ou dreno -6/s) ao usar em raid.',
+        noteEn: 'Rolled at character creation (testable in Practice Mode). Triggers 3 random debuffs on use in raid (no effect in Hideout).',
+        conflicts: []
+      },
+      {
+        id: 'broken_secure_container',
+        name: 'Broken Secure Container',
+        type: 'neg',
+        points: 6,
+        isNew: false,
+        icon: 'box',
+        descEn: 'Secure container can only be filled with cash, keys, dogtags, stimulants, special equipment, certain containers, and Battle Pass documents.',
+        descPt: 'O contêiner seguro só pode guardar dinheiro, chaves, dogtags, estimulantes, equipamentos especiais, certos contêineres (keytool, docs, sicc, etc.) e documentos do Battle Pass.',
+        notePt: 'Impede guardar munição solta, medkits ou loot valioso como LEDX/GPU na bunda.',
+        noteEn: 'Prevents stashing loose ammo, medkits, or high-value barter loot in your secure container.',
+        conflicts: ['enhanced_secure_container', 'kappa_protocol']
+      },
+      {
+        id: 'no_flea_market',
+        name: 'No Flea Market',
+        type: 'neg',
+        points: 8,
+        isNew: false,
+        icon: 'ban',
+        descEn: 'Trading with players on the Flea Market is disabled.',
+        descPt: 'A negociação com outros jogadores no Flea Market é desativada permanentemente.',
+        notePt: 'Dá +8 pontos, mas bloqueia o Peace Market mesmo após a tarefa global ser concluída.',
+        noteEn: 'Grants +8 points, locking you out of Peace Market even after the global task finishes.',
+        conflicts: []
+      },
+      {
+        id: 'third_leg',
+        name: 'Third Leg',
+        type: 'neg',
+        points: 1,
+        isNew: false,
+        icon: 'run',
+        descEn: 'Movement speed is decreased by 2%. Buying items at Therapist is 5% cheaper.',
+        descPt: 'A velocidade de movimento diminui em 2%. Comprar itens na Therapist fica 5% mais barato.',
+        notePt: 'Um dos contras mais leves do jogo: 1 ponto quase gratuito e ainda dá desconto na Therapist.',
+        noteEn: 'One of the mildest negatives in the game — barely noticeable slowdown plus a Therapist discount.',
+        conflicts: ['sprinter']
+      },
+      {
+        id: 'unlucky',
+        name: 'Unlucky',
+        type: 'neg',
+        points: 1,
+        isNew: false,
+        icon: 'clover',
+        descEn: 'Your bad luck can sometimes have dire consequences.',
+        descPt: 'Seu azar pode, às vezes, trazer consequências terríveis (inclina eventos de RNG contra você).',
+        notePt: 'Pode aumentar chances de travamento de arma e outros eventos aleatórios ruins.',
+        noteEn: 'Tilts RNG outcomes unfavorably (such as weapon malfunctions and unlucky rolls).',
+        conflicts: ['lucky']
+      }
+    ];
+
+    const PRESETS = [
+      {
+        namePt: 'Solo Meta — Quest & Progresso (Saldo 0)',
+        nameEn: 'Solo Meta — Quest & Progression (Balance 0)',
+        descPt: 'Focado em jogadores solo: protege itens de quest FiR no Epsilon X, +30% de skills solo, extração extra de Scav e renda semanal, financiado por contras leves.',
+        descEn: 'Built for solo players: protects FiR quest items in Epsilon X, +30% solo skills, extra Scav extract, and weekly cash paid with mild downsides.',
+        perks: ['enhanced_secure_container', 'introvert', 'friends_extract', 'street_tax', 'no_scav_runs', 'no_repairs', 'polydipsia', 'third_leg']
+      },
+      {
+        namePt: 'Squad Meta — Progresso em Grupo (Saldo 0)',
+        nameEn: 'Squad Meta — Group Progression (Balance 0)',
+        descPt: 'Usa Extrovert (+3) praticamente grátis em grupo para bancar Prodigy (+20% skills), Epsilon X, extração extra e renda semanal.',
+        descEn: 'Uses free squad points from Extrovert (+3) to fund Prodigy (+20% skills), Epsilon X, extra extract, and weekly Scav cash.',
+        perks: ['prodigy', 'enhanced_secure_container', 'friends_extract', 'street_tax', 'extrovert', 'no_scav_runs', 'no_repairs', 'polydipsia', 'third_leg']
+      },
+      {
+        namePt: 'Hideout & Economia Rush (Saldo 0)',
+        nameEn: 'Hideout & Economy Rush (Balance 0)',
+        descPt: 'Começa com Hideout avançado (Bitcoin Farm, Gym, Scav Case), Crafting Lv 40 (+100%) e Epsilon X para acelerar dinheiro desde o Dia 1.',
+        descEn: 'Starts with Advanced Hideout, level 40 Crafting (+100% speed), and Epsilon X to snowball economy from Day 1.',
+        perks: ['advanced_hideout', 'fast_crafting', 'enhanced_secure_container', 'no_scav_runs', 'no_love_from_fence', 'no_repairs', 'polydipsia']
+      },
+      {
+        namePt: 'PvP Fighter + Seguro do Peacekeeper (Saldo 0)',
+        nameEn: "PvP Fighter + Peacekeeper's Insurance (Balance 0)",
+        descPt: 'Imunidade total a sangramento (Thrombophilia) e seguro em Euros (Peacekeeper), ideal para quem entra focado em PvP em grupo.',
+        descEn: "100% bleed immunity (Thrombophilia) plus Peacekeeper's Insurance in Euros, tailored for aggressive PvP squads.",
+        perks: ['thrombophilia', 'peacekeepers_insurance', 'extrovert', 'no_scav_runs', 'no_repairs', 'zero_to_hero']
+      },
+      {
+        namePt: 'Start Enxuto & Seguro (Saldo 0)',
+        nameEn: 'Minimalist Safe Start (Balance 0)',
+        descPt: 'Poucos modificadores e quase zero dor de cabeça: Epsilon X + Introvert pagos apenas com No Repairs e Third Leg.',
+        descEn: 'Low-commitment starter build: Epsilon X + Introvert paid with just No Repairs and Third Leg.',
+        perks: ['enhanced_secure_container', 'introvert', 'no_repairs', 'third_leg']
+      }
+    ];
+
+    // =========================================================================
+    // UI TRANSLATIONS
+    // =========================================================================
+    const I18N = {
+      pt: {
+        onlyNew: 'Apenas novos da Season 2',
+        ignoreConflicts: 'Ignorar incompatibilidades',
+        posTitle: 'POSITIVE MODIFIERS (PRÓS)',
+        posSub: 'Vantagens pessoais — consomem pontos (-)',
+        negTitle: 'NEGATIVE MODIFIERS (CONTRAS)',
+        negSub: 'Desvantagens pessoais — concedem pontos (+)',
+        sumTitle: 'RESUMO DO OPERADOR',
+        sumSub: 'Saldo mínimo necessário: 0 pontos',
+        pointsBalance: 'SALDO DE PONTOS',
+        earnedLabel: 'GANHOS (CONTRAS)',
+        spentLabel: 'GASTOS (PRÓS)',
+        inspectorHeader: 'DETALHES DO MODIFICADOR',
+        selectedListTitle: 'PERKS SELECIONADOS',
+        confirmBtn: 'CONFIRMAR / EXPORTAR BUILD',
+        copyLinkBtn: 'COPIAR LINK',
+        resetBtn: 'LIMPAR TUDO',
+        globalBannerTitle: 'MODIFICADORES GLOBAIS — SEASON 2: UNTAR CONTROL',
+        globalBannerDesc: 'Estes 6 modificadores estão sempre ativos automaticamente para todos os personagens da Season 2. Eles não consomem pontos e não podem ser desativados.',
+        presetBannerTitle: 'BUILDS SUGERIDAS — SEASON 2: UNTAR CONTROL',
+        presetBannerDesc: 'Carregue uma build balanceada (saldo 0) diretamente no simulador e personalize conforme seu estilo de jogo.',
+        modalTitle: 'RESUMO DA BUILD — UNTAR CONTROL',
+        copyTextBtn: 'COPIAR TEXTO',
+        searchPlaceholder: 'Buscar perk ou efeito (ex: stamina, kappa, flea...)',
+        statusEmpty: 'SELECIONE MODIFICADORES PARA SIMULAR',
+        statusValid: 'BUILD VÁLIDA — PRONTO PARA A TEMPORADA',
+        statusInvalid: 'SALDO NEGATIVO — ADICIONE CONTRAS (+)',
+        selectedEmpty: 'Nenhum modificador selecionado ainda.<br>Clique nos <b>Prós (-)</b> e <b>Contras (+)</b> ao lado para montar sua build.',
+        conflictPrefix: 'Incompatível com: ',
+        tagNew: 'NOVO S2',
+        tagSelected: 'ATIVO',
+        loadPreset: 'CARREGAR NO SIMULADOR',
+        toastLinkCopied: 'LINK DA BUILD COPIADO!',
+        toastTextCopied: 'RESUMO DA BUILD COPIADO!',
+        toastReset: 'SELEÇÃO LIMPA!',
+        toastPresetLoaded: 'BUILD CARREGADA NO SIMULADOR!'
+      },
+      en: {
+        onlyNew: 'Season 2 new only',
+        ignoreConflicts: 'Ignore incompatibilities',
+        posTitle: 'POSITIVE MODIFIERS (PROS)',
+        posSub: 'Personal advantages — spend points (-)',
+        negTitle: 'NEGATIVE MODIFIERS (CONS)',
+        negSub: 'Personal disadvantages — grant points (+)',
+        sumTitle: 'OPERATOR SUMMARY',
+        sumSub: 'Minimum required balance: 0 points',
+        pointsBalance: 'AVAILABLE POINTS',
+        earnedLabel: 'EARNED (CONS)',
+        spentLabel: 'SPENT (PROS)',
+        inspectorHeader: 'MODIFIER DETAILS',
+        selectedListTitle: 'SELECTED PERKS',
+        confirmBtn: 'CONFIRM / EXPORT BUILD',
+        copyLinkBtn: 'COPY SHARE LINK',
+        resetBtn: 'RESET ALL',
+        globalBannerTitle: 'GLOBAL MODIFIERS — SEASON 2: UNTAR CONTROL',
+        globalBannerDesc: 'These 6 global modifiers are automatically active for every Season 2 character. They cost no points and cannot be disabled.',
+        presetBannerTitle: 'SUGGESTED BUILDS — SEASON 2: UNTAR CONTROL',
+        presetBannerDesc: 'Load a balanced (0-point) build directly into the simulator and tweak it to match your playstyle.',
+        modalTitle: 'BUILD SUMMARY — UNTAR CONTROL',
+        copyTextBtn: 'COPY TEXT',
+        searchPlaceholder: 'Search perk or effect (e.g. stamina, kappa, flea...)',
+        statusEmpty: 'SELECT MODIFIERS TO SIMULATE',
+        statusValid: 'VALID BUILD — READY FOR DEPLOYMENT',
+        statusInvalid: 'INSUFFICIENT POINTS — PICK MORE CONS (+)',
+        selectedEmpty: 'No modifiers selected yet.<br>Click <b>Pros (-)</b> and <b>Cons (+)</b> on the left to assemble your build.',
+        conflictPrefix: 'Incompatible with: ',
+        tagNew: 'NEW S2',
+        tagSelected: 'PICKED',
+        loadPreset: 'LOAD IN SIMULATOR',
+        toastLinkCopied: 'BUILD LINK COPIED!',
+        toastTextCopied: 'BUILD SUMMARY COPIED!',
+        toastReset: 'SELECTION CLEARED!',
+        toastPresetLoaded: 'PRESET LOADED!'
+      }
+    };
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const state = {
+      lang: 'pt',
+      activeView: 'perks',
+      selected: new Set(),
+      search: '',
+      sort: 'default',
+      onlyNew: false,
+      ignoreConflicts: false,
+      inspectedId: null
+    };
+
+    const byId = Object.fromEntries(MODIFIERS.map(m => [m.id, m]));
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function t(key) {
+      return I18N[state.lang][key] || key;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getBlockingSelected(mod) {
+      if (state.ignoreConflicts) return [];
+      const blockers = [];
+      for (const selId of state.selected) {
+        if (selId === mod.id) continue;
+        const selMod = byId[selId];
+        if (!selMod) continue;
+        if (mod.conflicts.includes(selId) || selMod.conflicts.includes(mod.id)) {
+          blockers.push(selMod.name);
+        }
+      }
+      return blockers;
+    }
+
+    function computeTotals() {
+      let earned = 0;
+      let spent = 0;
+      let posCount = 0;
+      let negCount = 0;
+      for (const id of state.selected) {
+        const m = byId[id];
+        if (!m) continue;
+        if (m.type === 'pos') {
+          spent += Math.abs(m.points);
+          posCount++;
+        } else {
+          earned += m.points;
+          negCount++;
+        }
+      }
+      return {
+        earned,
+        spent,
+        balance: earned - spent,
+        posCount,
+        negCount,
+        totalCount: posCount + negCount
+      };
+    }
+
+    function syncUrlHash() {
+      const ids = Array.from(state.selected);
+      if (ids.length === 0) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } else {
+        history.replaceState(null, '', '#build=' + ids.join(','));
+      }
+    }
+
+    function loadFromUrlHash() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#build=')) {
+        const raw = hash.slice(7).split(',').filter(Boolean);
+        raw.forEach(id => {
+          if (byId[id]) state.selected.add(id);
+        });
+      }
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+    }
+
+    function filterAndSort(list) {
+      const q = state.search.trim().toLowerCase();
+      let filtered = list.filter(m => {
+        if (state.onlyNew && !m.isNew) return false;
+        if (!q) return true;
+        return (
+          m.name.toLowerCase().includes(q) ||
+          m.descEn.toLowerCase().includes(q) ||
+          m.descPt.toLowerCase().includes(q)
+        );
+      });
+
+      const arr = [...filtered];
+      if (state.sort === 'points-asc') {
+        arr.sort((a, b) => Math.abs(a.points) - Math.abs(b.points) || a.name.localeCompare(b.name));
+      } else if (state.sort === 'points-desc') {
+        arr.sort((a, b) => Math.abs(b.points) - Math.abs(a.points) || a.name.localeCompare(b.name));
+      } else if (state.sort === 'name') {
+        arr.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (state.sort === 'selected') {
+        arr.sort((a, b) => {
+          const sa = state.selected.has(a.id) ? 0 : 1;
+          const sb = state.selected.has(b.id) ? 0 : 1;
+          return sa - sb || a.name.localeCompare(b.name);
+        });
+      }
+      return arr;
+    }
+
+    function renderPerkCard(mod) {
+      const isSel = state.selected.has(mod.id);
+      const blockers = isSel ? [] : getBlockingSelected(mod);
+      const isBlocked = blockers.length > 0;
+      const desc = state.lang === 'pt' ? mod.descPt : mod.descEn;
+      const ptsText = mod.points > 0 ? `+${mod.points}` : `${mod.points}`;
+
+      const card = document.createElement('div');
+      card.className = `perk-card type-${mod.type}` + (isSel ? ' selected' : '') + (isBlocked ? ' blocked' : '');
+      card.dataset.id = mod.id;
+
+      card.innerHTML = `
+        <div class="perk-icon">${ICONS[mod.icon] || ICONS.star}</div>
+        <div class="perk-info">
+          <div class="perk-name-row">
+            <span class="perk-name">${mod.name}</span>
+            ${mod.isNew ? `<span class="tag-s2">${t('tagNew')}</span>` : ''}
+            ${isSel ? `<span class="tag-selected">${t('tagSelected')}</span>` : ''}
+          </div>
+          <div class="perk-desc">${desc}</div>
+          ${isBlocked ? `<div class="perk-conflict-msg">⚠ ${t('conflictPrefix')}${blockers.join(', ')}</div>` : ''}
+        </div>
+        <div class="perk-pts ${mod.type === 'pos' ? 'cost' : 'gain'}">${ptsText}</div>
+      `;
+
+      card.addEventListener('mouseenter', () => updateInspector(mod.id));
+      card.addEventListener('click', () => togglePerk(mod.id));
+      return card;
+    }
+
+    function renderPerkColumns() {
+      const posList = document.getElementById('posList');
+      const negList = document.getElementById('negList');
+      posList.innerHTML = '';
+      negList.innerHTML = '';
+
+      const posMods = filterAndSort(MODIFIERS.filter(m => m.type === 'pos'));
+      const negMods = filterAndSort(MODIFIERS.filter(m => m.type === 'neg'));
+
+      posMods.forEach(m => posList.appendChild(renderPerkCard(m)));
+      negMods.forEach(m => negList.appendChild(renderPerkCard(m)));
+    }
+
+    function updateInspector(modId) {
+      const mod = byId[modId];
+      if (!mod) return;
+      state.inspectedId = modId;
+
+      const titleEl = document.getElementById('inspectorTitle');
+      const metaEl = document.getElementById('inspectorMeta');
+      const textEl = document.getElementById('inspectorText');
+      const extraEl = document.getElementById('inspectorExtra');
+
+      const ptsText = mod.points > 0 ? `+${mod.points} PTS` : `${mod.points} PTS`;
+      titleEl.textContent = `${mod.name} (${ptsText})`;
+      metaEl.textContent = mod.type === 'pos' ? 'POSITIVE' : 'NEGATIVE';
+      metaEl.style.color = mod.type === 'pos' ? 'var(--pos-color)' : 'var(--neg-color)';
+
+      textEl.textContent = state.lang === 'pt' ? mod.descPt : mod.descEn;
+
+      const parts = [];
+      const note = state.lang === 'pt' ? mod.notePt : mod.noteEn;
+      if (note) parts.push(`▸ ${note}`);
+      if (mod.conflicts.length > 0) {
+        const names = mod.conflicts.map(cid => byId[cid]?.name).filter(Boolean);
+        parts.push(`✕ ${t('conflictPrefix')}${names.join(', ')}`);
+      }
+      extraEl.innerHTML = parts.join('<br>');
+    }
+
+    function renderSummary() {
+      const { earned, spent, balance, posCount, negCount, totalCount } = computeTotals();
+
+      document.getElementById('posCounter').textContent = `${posCount} / 31`;
+      document.getElementById('negCounter').textContent = `${negCount} / 25`;
+      document.getElementById('totalSelectedCount').textContent = `${totalCount} PERKS`;
+      document.getElementById('tabPerksCount').textContent = totalCount;
+      document.getElementById('selectedBreakdown').textContent = `${posCount} (+) / ${negCount} (-)`;
+
+      const balEl = document.getElementById('pointsBalance');
+      balEl.textContent = balance > 0 ? `+${balance}` : `${balance}`;
+      balEl.className = 'points-big' + (balance < 0 ? ' invalid' : (balance > 0 ? ' valid-pos' : ''));
+
+      document.getElementById('pointsEarned').textContent = `+${earned}`;
+      document.getElementById('pointsSpent').textContent = spent > 0 ? `-${spent}` : '0';
+
+      const banner = document.getElementById('statusBanner');
+      const confirmBtn = document.getElementById('confirmBuildBtn');
+
+      if (totalCount === 0) {
+        banner.className = 'status-banner';
+        banner.textContent = t('statusEmpty');
+        confirmBtn.disabled = true;
+      } else if (balance < 0) {
+        banner.className = 'status-banner invalid';
+        banner.textContent = `${t('statusInvalid')} (${balance})`;
+        confirmBtn.disabled = true;
+      } else {
+        banner.className = 'status-banner valid';
+        banner.textContent = t('statusValid');
+        confirmBtn.disabled = false;
+      }
+
+      const selContainer = document.getElementById('selectedList');
+      selContainer.innerHTML = '';
+
+      if (totalCount === 0) {
+        selContainer.innerHTML = `<div class="selected-empty">${t('selectedEmpty')}</div>`;
+        return;
+      }
+
+      const selectedMods = Array.from(state.selected)
+        .map(id => byId[id])
+        .filter(Boolean)
+        .sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'pos' ? -1 : 1;
+          return Math.abs(b.points) - Math.abs(a.points);
+        });
+
+      selectedMods.forEach(mod => {
+        const item = document.createElement('div');
+        item.className = `selected-item ${mod.type}`;
+        const ptsText = mod.points > 0 ? `+${mod.points}` : `${mod.points}`;
+        item.innerHTML = `
+          <span class="selected-item-name" title="${mod.name}">${mod.name}</span>
+          <div class="selected-item-right">
+            <span class="selected-item-pts ${mod.type === 'pos' ? 'cost' : 'gain'}">${ptsText}</span>
+            <button class="remove-btn" type="button" title="Remover">×</button>
+          </div>
+        `;
+        item.addEventListener('mouseenter', () => updateInspector(mod.id));
+        item.querySelector('.remove-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePerk(mod.id);
+        });
+        selContainer.appendChild(item);
+      });
+    }
+
+    function renderGlobals() {
+      const grid = document.getElementById('globalGrid');
+      grid.innerHTML = '';
+      GLOBAL_MODIFIERS.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'global-card';
+        card.innerHTML = `
+          <div class="perk-icon">${ICONS[g.icon] || ICONS.globe}</div>
+          <div class="perk-info">
+            <div class="perk-name-row">
+              <span class="perk-name">${g.name}</span>
+              <span class="tag-s2">GLOBAL • 0 PTS</span>
+            </div>
+            <div class="perk-desc">${state.lang === 'pt' ? g.descPt : g.descEn}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById('presetGrid');
+      grid.innerHTML = '';
+      PRESETS.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'preset-card';
+        const chipsHtml = p.perks.map(id => {
+          const m = byId[id];
+          if (!m) return '';
+          const pts = m.points > 0 ? `+${m.points}` : `${m.points}`;
+          return `<span class="preset-chip ${m.type}">${m.name} (${pts})</span>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="preset-title">${state.lang === 'pt' ? p.namePt : p.nameEn}</div>
+            <div class="perk-desc" style="margin-top:6px;">${state.lang === 'pt' ? p.descPt : p.descEn}</div>
+            <div class="preset-tags">${chipsHtml}</div>
+          </div>
+          <button class="eft-btn primary" style="grid-column:auto;" type="button">${t('loadPreset')}</button>
+        `;
+
+        card.querySelector('button').addEventListener('click', () => {
+          state.selected = new Set(p.perks);
+          syncUrlHash();
+          switchView('perks');
+          renderAll();
+          showToast(t('toastPresetLoaded'));
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      applyTranslations();
+      renderPerkColumns();
+      renderSummary();
+      renderGlobals();
+      renderPresets();
+      if (state.inspectedId) updateInspector(state.inspectedId);
+    }
+
+    // =========================================================================
+    // INTERACTIONS
+    // =========================================================================
+    function togglePerk(id) {
+      const mod = byId[id];
+      if (!mod) return;
+
+      if (state.selected.has(id)) {
+        state.selected.delete(id);
+      } else {
+        const blockers = getBlockingSelected(mod);
+        if (blockers.length > 0) {
+          showToast(`${t('conflictPrefix')}${blockers.join(', ')}`);
+          return;
+        }
+        state.selected.add(id);
+      }
+
+      syncUrlHash();
+      renderPerkColumns();
+      renderSummary();
+      updateInspector(id);
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll('.eft-tab[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `view-${viewName}`);
+      });
+      document.getElementById('perksToolbar').style.display = viewName === 'perks' ? 'flex' : 'none';
+    }
+
+    function buildSummaryText() {
+      const { earned, spent, balance } = computeTotals();
+      const pos = Array.from(state.selected).map(id => byId[id]).filter(m => m && m.type === 'pos');
+      const neg = Array.from(state.selected).map(id => byId[id]).filter(m => m && m.type === 'neg');
+
+      const lines = [
+        '=== ESCAPE FROM TARKOV — SEASON 2: UNTAR CONTROL ===',
+        `Saldo: ${balance >= 0 ? '+' + balance : balance} pts (Ganhos: +${earned} | Gastos: -${spent})`,
+        '',
+        `[+] PRÓS (${pos.length}):`,
+        ...(pos.length ? pos.map(m => `  • ${m.name} (${m.points}) — ${state.lang === 'pt' ? m.descPt : m.descEn}`) : ['  (Nenhum)']),
+        '',
+        `[-] CONTRAS (${neg.length}):`,
+        ...(neg.length ? neg.map(m => `  • ${m.name} (+${m.points}) — ${state.lang === 'pt' ? m.descPt : m.descEn}`) : ['  (Nenhum)'])
+      ];
+      return lines.join('\n');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.eft-tab[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderPerkColumns();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      renderPerkColumns();
+    });
+
+    document.getElementById('onlyNewToggle').addEventListener('change', (e) => {
+      state.onlyNew = e.target.checked;
+      renderPerkColumns();
+    });
+
+    document.getElementById('ignoreConflictsToggle').addEventListener('change', (e) => {
+      state.ignoreConflicts = e.target.checked;
+      renderPerkColumns();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.selected.clear();
+      syncUrlHash();
+      renderPerkColumns();
+      renderSummary();
+      showToast(t('toastReset'));
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      syncUrlHash();
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast(t('toastLinkCopied'));
+      } catch {
+        showToast('URL ATUALIZADA NA BARRA DE ENDEREÇO');
+      }
+    });
+
+    document.getElementById('confirmBuildBtn').addEventListener('click', () => {
+      document.getElementById('exportText').textContent = buildSummaryText();
+      document.getElementById('exportModal').classList.add('open');
+    });
+
+    document.getElementById('copySummaryBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('exportText').textContent);
+        showToast(t('toastTextCopied'));
+      } catch {
+        showToast('COPIE MANUALMENTE O TEXTO');
+      }
+    });
+
+    function closeModal() {
+      document.getElementById('exportModal').classList.remove('open');
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('closeModalOkBtn').addEventListener('click', closeModal);
+    document.getElementById('exportModal').addEventListener('click', (e) => {
+      if (e.target.id === 'exportModal') closeModal();
+    });
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    loadFromUrlHash();
+    renderAll();
+  </script>
+</body>
+</html>
