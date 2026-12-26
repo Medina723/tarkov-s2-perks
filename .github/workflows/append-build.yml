@@ -1,0 +1,127 @@
+name: Append Build to builds.json
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  append-build:
+    if: startsWith(github.event.issue.title, '[Build S2]')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate and append build to builds.json
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+
+          const body = process.env.ISSUE_BODY || '';
+          const issueAuthor = process.env.ISSUE_AUTHOR || 'Comunidade';
+
+          const match = body.match(/```json\s*([\s\S]*?)\s*```/i);
+          if (!match) {
+            console.error('Nenhum bloco ```json encontrado na Issue.');
+            process.exit(1);
+          }
+
+          let raw;
+          try {
+            raw = JSON.parse(match[1]);
+          } catch (err) {
+            console.error('JSON inválido:', err.message);
+            process.exit(1);
+          }
+
+          if (!Array.isArray(raw.perks) || raw.perks.length === 0) {
+            console.error('A build precisa conter ao menos 1 perk.');
+            process.exit(1);
+          }
+
+          const str = (v, max = 240) =>
+            typeof v === 'string' ? v.trim().slice(0, max) : '';
+
+          const safeUrl = (v) => {
+            const u = str(v, 200);
+            return /^https?:\/\//i.test(u) ? u : '';
+          };
+
+          const perks = [
+            ...new Set(
+              raw.perks.filter((p) => typeof p === 'string' && /^[a-z0-9_]+$/.test(p))
+            )
+          ];
+
+          if (perks.length === 0) {
+            console.error('Nenhum ID de perk válido encontrado.');
+            process.exit(1);
+          }
+
+          const url = safeUrl(raw.channelUrl);
+          const isStreamerUrl = /twitch\.tv|youtube\.com|youtu\.be|kick\.com/i.test(url);
+          const category =
+            raw.category === 'user' || raw.category === 'streamer'
+              ? raw.category
+              : (isStreamerUrl ? 'streamer' : 'user');
+
+          const entry = {
+            category,
+            streamer: str(raw.streamer, 40) || issueAuthor,
+            platform: str(raw.platform, 30) || (category === 'streamer' ? 'Streamer' : 'Comunidade'),
+            channelUrl: url,
+            tag: str(raw.tag, 30) || (category === 'streamer' ? 'STREAMER • S2' : 'USER • S2'),
+            titlePt: str(raw.titlePt || raw.namePt, 60) || 'Build Season 2',
+            titleEn: str(raw.titleEn || raw.nameEn || raw.titlePt || raw.namePt, 60) || 'Season 2 Build',
+            descPt: str(raw.descPt, 300),
+            descEn: str(raw.descEn || raw.descPt, 300),
+            perks
+          };
+
+          const file = 'builds.json';
+          const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (!Array.isArray(data.streamers)) data.streamers = [];
+
+          data.streamers.push(entry);
+          fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
+          console.log('Append concluído:', entry.category, '-', entry.streamer, '-', entry.titlePt);
+          EOF
+
+      - name: Open Pull Request for approval
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          BRANCH="build/issue-${ISSUE_NUMBER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add builds.json
+          git commit -m "feat(builds): add build from issue #${ISSUE_NUMBER}"
+          git push origin "$BRANCH"
+
+          PR_URL=$(gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base "$DEFAULT_BRANCH" \
+            --head "$BRANCH" \
+            --title "Add build: ${ISSUE_TITLE}" \
+            --body "Append automático no \`builds.json\` gerado a partir da Issue #${ISSUE_NUMBER}.
+
+          Revise o diff em **Files changed** e clique em **Merge pull request** para publicar no site.
+
+          Closes #${ISSUE_NUMBER}")
+
+          gh issue comment "$ISSUE_NUMBER" \
+            --repo "$GITHUB_REPOSITORY" \
+            --body "🤖 Pull Request criado automaticamente para aprovação: ${PR_URL}"
