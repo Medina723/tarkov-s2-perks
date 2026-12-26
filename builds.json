@@ -1,7 +1,8 @@
 {
-  "githubRepo": "",
+  "githubRepo": "Medina723/tarkov-s2-perks",
   "streamers": [
     {
+      "category": "streamer",
       "streamer": "Binas",
       "platform": "Twitch",
       "channelUrl": "https://www.twitch.tv/binas",

@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Escape from Tarkov — Season 2: UNTAR Control | Perk Simulator</title>
-  <meta name="description" content="Simulador interativo de perks da Season 2: UNTAR Control (Patch 1.4.0.0) de Escape from Tarkov. Monte sua build com saldo, conflitos, builds de streamers e links compartilháveis." />
+  <meta name="description" content="Simulador interativo de perks da Season 2: UNTAR Control (Patch 1.4.0.0) de Escape from Tarkov. Monte sua build com saldo, conflitos, builds de streamers/usuários e links compartilháveis." />
   <meta name="theme-color" content="#111315" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Escape from Tarkov — Season 2: UNTAR Control | Perk Simulator" />
-  <meta property="og:description" content="Simule seus prós (+) e contras (-) com os 62 modificadores da Season 2 (Patch 1.4.0.0) em PT-BR/EN, veja builds de streamers, salve suas builds e compartilhe o link." />
+  <meta property="og:description" content="Simule seus prós (+) e contras (-) com os 62 modificadores da Season 2 (Patch 1.4.0.0) em PT-BR/EN, veja builds de streamers e usuários, salve suas builds e compartilhe o link." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,7 @@
       --warn-color: #d6a244;
       --warn-dark: #2e2515;
       --twitch-accent: #a970ff;
+      --user-accent: #5baef0;
 
       --font-hud: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif;
       --font-body: 'Inter', system-ui, -apple-system, sans-serif;
@@ -686,11 +687,11 @@
     }
     .section-banner p { color: #b4afa2; font-size: 13px; line-height: 1.45; }
 
-    /* BUILDS SUBTABS */
+    /* BUILDS SUBTABS & FILTER PILLS */
     .builds-subtabs {
       display: flex;
       gap: 6px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       border-bottom: 1px solid var(--border-mid);
       padding-bottom: 10px;
       flex-wrap: wrap;
@@ -723,12 +724,40 @@
       border-color: var(--twitch-accent);
       color: #e4d2ff;
     }
-
     .builds-subtab .sub-pill {
       font-size: 12px;
       padding: 1px 6px;
       background: rgba(0, 0, 0, 0.25);
     }
+
+    .community-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill-btn {
+      font-family: var(--font-hud);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      background: #111316;
+      border: 1px solid var(--border-mid);
+      color: var(--eft-sand-dim);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.12s;
+    }
+    .filter-pill-btn:hover { border-color: var(--eft-sand); color: var(--eft-sand-bright); }
+    .filter-pill-btn.active { background: var(--eft-sand); border-color: var(--eft-sand); color: #0e1012; font-weight: 700; }
+    .filter-pill-btn.active[data-cfilter="streamer"] { background: rgba(169, 112, 255, 0.22); border-color: var(--twitch-accent); color: #e4d2ff; }
+    .filter-pill-btn.active[data-cfilter="user"] { background: rgba(91, 174, 240, 0.22); border-color: var(--user-accent); color: #b5ddfc; }
 
     .global-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
     .global-card {
@@ -757,6 +786,10 @@
       border-top: 2px solid var(--twitch-accent);
       background: linear-gradient(180deg, rgba(169, 112, 255, 0.06) 0%, var(--bg-panel) 45%);
     }
+    .preset-card.user-card {
+      border-top: 2px solid var(--user-accent);
+      background: linear-gradient(180deg, rgba(91, 174, 240, 0.06) 0%, var(--bg-panel) 45%);
+    }
     .preset-card.saved-card { border-top: 2px solid var(--eft-sand); }
 
     .streamer-top {
@@ -779,12 +812,17 @@
       text-transform: uppercase;
       color: #d8beff;
     }
+    .preset-card.user-card .streamer-name-badge { color: #a7d6fa; }
 
     .streamer-dot {
       width: 8px;
       height: 8px;
       background: var(--twitch-accent);
       box-shadow: 0 0 8px var(--twitch-accent);
+    }
+    .preset-card.user-card .streamer-dot {
+      background: var(--user-accent);
+      box-shadow: 0 0 8px var(--user-accent);
     }
 
     .streamer-tag {
@@ -796,6 +834,11 @@
       border: 1px solid rgba(169, 112, 255, 0.45);
       background: rgba(169, 112, 255, 0.14);
       color: #d8beff;
+    }
+    .preset-card.user-card .streamer-tag {
+      border-color: rgba(91, 174, 240, 0.45);
+      background: rgba(91, 174, 240, 0.14);
+      color: #a7d6fa;
     }
 
     .streamer-link {
@@ -868,6 +911,36 @@
     .builds-empty-state p { max-width: 520px; margin: 0 auto 14px; line-height: 1.5; }
 
     /* FORM FIELDS INSIDE SAVE MODAL */
+    .type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .type-opt-btn {
+      font-family: var(--font-hud);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      background: #0b0c0e;
+      border: 1px solid var(--border-mid);
+      color: var(--eft-sand-dim);
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .type-opt-btn.active[data-stype="user"] {
+      background: rgba(91, 174, 240, 0.18);
+      border-color: var(--user-accent);
+      color: #b5ddfc;
+    }
+    .type-opt-btn.active[data-stype="streamer"] {
+      background: rgba(169, 112, 255, 0.18);
+      border-color: var(--twitch-accent);
+      color: #e4d2ff;
+    }
+
     .form-field { margin-bottom: 12px; }
     .form-label {
       display: block;
@@ -1349,14 +1422,14 @@
       </div>
     </section>
 
-    <!-- VIEW 3: BUILDS (STREAMERS / SUGERIDAS / MINHAS BUILDS) -->
+    <!-- VIEW 3: BUILDS (STREAMERS / USERS, SUGERIDAS, MINHAS BUILDS) -->
     <section class="view-section" id="view-presets">
       <div class="page-panel">
         <div class="section-banner">
           <div>
             <h2 data-i18n="presetBannerTitle">CENTRAL DE BUILDS — SEASON 2: UNTAR CONTROL</h2>
             <p id="buildsBannerSub" data-i18n="presetBannerDesc">
-              Explore builds de streamers (carregadas do builds.json), presets balanceados e suas builds salvas neste dispositivo.
+              Explore builds de streamers e usuários da comunidade (carregadas do builds.json), presets balanceados e suas builds salvas neste dispositivo.
             </p>
           </div>
           <button class="eft-btn accent" style="grid-column:auto; padding:8px 14px;" id="quickSaveFromBuildsBtn" type="button" data-i18n="saveCurrentBtn">
@@ -1366,7 +1439,7 @@
 
         <div class="builds-subtabs">
           <button class="builds-subtab streamer-tab active" data-buildtab="streamers" type="button">
-            <span data-i18n="subStreamers">STREAMERS</span>
+            <span data-i18n="subStreamers">STREAMERS / USERS</span>
             <span class="sub-pill" id="countStreamers">0</span>
           </button>
           <button class="builds-subtab" data-buildtab="presets" type="button">
@@ -1376,6 +1449,19 @@
           <button class="builds-subtab" data-buildtab="saved" type="button">
             <span data-i18n="subSaved">MINHAS BUILDS</span>
             <span class="sub-pill" id="countSaved">0</span>
+          </button>
+        </div>
+
+        <!-- FILTER BAR FOR STREAMERS / USERS TAB -->
+        <div class="community-filter-bar" id="communityFilterBar">
+          <button class="filter-pill-btn active" data-cfilter="all" type="button">
+            <span data-i18n="filterAll">TODOS</span> (<span id="cfAllCount">0</span>)
+          </button>
+          <button class="filter-pill-btn" data-cfilter="streamer" type="button">
+            <span data-i18n="filterStreamers">STREAMERS</span> (<span id="cfStreamerCount">0</span>)
+          </button>
+          <button class="filter-pill-btn" data-cfilter="user" type="button">
+            <span data-i18n="filterUsers">USUÁRIOS</span> (<span id="cfUserCount">0</span>)
           </button>
         </div>
 
@@ -1402,7 +1488,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: SAVE LOCALLY / EXPORT JSON FOR BUILDS.JSON -->
+  <!-- MODAL 2: SAVE LOCALLY / EXPORT JSON / SUBMIT TO GITHUB -->
   <div class="modal-overlay" id="saveModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -1410,18 +1496,24 @@
         <button class="remove-btn" data-close-modal="saveModal" type="button">×</button>
       </div>
       <div class="modal-content">
+        <div class="form-label" data-i18n="fieldCategory">CATEGORIA NA ABA STREAMERS / USERS</div>
+        <div class="type-selector">
+          <button class="type-opt-btn active" data-stype="user" type="button" data-i18n="optUser">USUÁRIO / COMUNIDADE</button>
+          <button class="type-opt-btn" data-stype="streamer" type="button" data-i18n="optStreamer">STREAMER</button>
+        </div>
+
         <div class="form-field">
           <label class="form-label" for="saveBuildTitle" data-i18n="fieldBuildName">NOME DA BUILD *</label>
           <input class="form-input" id="saveBuildTitle" type="text" placeholder="Ex: Solo Quest Safe, Full PvP Squad..." maxlength="60" />
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="saveBuildAuthor" data-i18n="fieldAuthor">SEU NICK / STREAMER (OPCIONAL)</label>
-          <input class="form-input" id="saveBuildAuthor" type="text" placeholder="Ex: Pestily, Joãozinho..." maxlength="40" />
+          <label class="form-label" for="saveBuildAuthor" id="saveAuthorLabel" data-i18n="fieldAuthorUser">SEU NICK *</label>
+          <input class="form-input" id="saveBuildAuthor" type="text" placeholder="Ex: Joãozinho, SeuNick..." maxlength="40" />
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="saveBuildUrl" data-i18n="fieldUrl">LINK DO CANAL / VÍDEO (OPCIONAL)</label>
+          <label class="form-label" for="saveBuildUrl" id="saveUrlLabel" data-i18n="fieldUrl">LINK DO CANAL / VÍDEO (OPCIONAL)</label>
           <input class="form-input" id="saveBuildUrl" type="url" placeholder="https://twitch.tv/..." />
         </div>
 
@@ -1486,7 +1578,7 @@
     };
 
     // =========================================================================
-    // DATA: SEASON 2 — UNTAR CONTROL (PATCH 1.4.0.0 AUDIT)
+    // DATA: SEASON 2 — UNTAR CONTROL (PATCH 1.4.0.0)
     // 6 Global + 31 Positive + 25 Negative = 62 Modifiers
     // =========================================================================
     const GLOBAL_MODIFIERS = [
@@ -1551,7 +1643,7 @@
       { id: 'incompetent', name: 'Incompetent', type: 'neg', points: 8, isNew: false, icon: 'skull', descEn: 'Skill progression speed is decreased by 100%.', descPt: 'A velocidade de progressão das habilidades é reduzida em 100%.', notePt: 'Dá +8 pontos, mas bloqueia aceleradores de skill e anula quase totalmente o ganho de habilidades.', noteEn: 'Grants +8 points at the cost of crippling skill leveling and blocking skill-speed perks.', conflicts: ['average', 'prodigy', 'introvert', 'extrovert', 'fast_crafting', 'kleptomaniac'] },
       { id: 'polydipsia', name: 'Polydipsia', type: 'neg', points: 1, isNew: false, icon: 'drink', descEn: 'Hydration is consumed 25% faster.', descPt: 'A hidratação é consumida 25% mais rápido.', notePt: 'Fácil de contornar levando uma garrafa de água ou suco extra por raid.', noteEn: 'Easy to manage by bringing one extra drink per raid.', conflicts: ['hypodipsia'] },
       { id: 'chronic_fatigue', name: 'Chronic Fatigue Syndrome', type: 'neg', points: 1, isNew: false, icon: 'food', descEn: 'Energy is consumed 20% faster.', descPt: 'A energia é consumida 20% mais rápido.', notePt: 'Fácil de gerenciar levando comida extra ou combinando com Diet (-1).', noteEn: 'Manageable with an extra snack per raid or paired with Diet (-1).', conflicts: ['youth', 'polyphagia'] },
-      { id: 'personality_vacuum', name: 'Personality Vacuum', type: 'neg', points: 6, isNew: false, icon: 'money', descEn: 'Charisma skill cannot be increased. All trader items and services cost 50% more.', descPt: 'A habilidade Charisma não pode subir de nível. Todos os itens e serviços dos comerciantes custam 50% mais caro.', notePt: 'Subiu de +2 pts (20%) na S1 para +6 pts (50%) na Season 2.', noteEn: 'Increased from +2 pts (20%) to +6 pts (50% price hike) in Season 2.', conflicts: [] },
+      { id: 'personality_vacuum', name: 'Personality Vacuum', type: 'neg', points: 5, isNew: false, icon: 'money', descEn: 'Charisma skill cannot be increased. All trader items and services cost 50% more.', descPt: 'A habilidade Charisma não pode subir de nível. Todos os itens e serviços dos comerciantes custam 50% mais caro.', notePt: 'Patch 1.4.0.0: concede +5 pts (antes +2 pts na S1) com preços 50% maiores nos comerciantes.', noteEn: 'Patch 1.4.0.0: grants +5 pts (up from +2 pts in S1) with a 50% trader price hike.', conflicts: [] },
       { id: 'dr_jekyll', name: 'Dr. Jekyll', type: 'neg', points: 2, isNew: false, icon: 'blood', descEn: 'After gaining the Fresh Wound status, it cannot be removed until the end of the raid.', descPt: 'Após receber o status Fresh Wound (ferida recente), ele não pode ser removido até o fim da raid.', notePt: 'Patch 1.4.0.0: incompatível com Thrombophilia. Qualquer esforço pode reabrir sangramentos até extrair.', noteEn: 'Patch 1.4.0.0: incompatible with Thrombophilia. Sprinting risks reopening bleeds until extraction.', conflicts: ['thrombophilia'] },
       { id: 'allergic', name: 'Allergic', type: 'neg', points: 2, isNew: false, icon: 'pill', descEn: 'Become allergic to 4 random items from the Provisions or Medication category.', descPt: 'Torna seu personagem alérgico a 4 itens aleatórios de Provisões ou Medicamentos.', notePt: 'Definido na criação do personagem (pode testar em Practice Mode). Causa 3 efeitos negativos aleatórios ao usar em raid.', noteEn: 'Rolled at character creation (testable in Practice Mode). Triggers 3 random debuffs on use in raid (no effect in Hideout).', conflicts: [] },
       { id: 'broken_secure_container', name: 'Broken Secure Container', type: 'neg', points: 6, isNew: false, icon: 'box', descEn: 'Secure container can only be filled with cash, keys, dogtags, stimulants, special equipment, certain containers, and Battle Pass documents.', descPt: 'O contêiner seguro só pode guardar dinheiro, chaves, dogtags, estimulantes, equipamentos especiais, certos contêineres e documentos do Battle Pass.', notePt: 'Impede guardar munição solta, medkits ou loot valioso como LEDX/GPU no container seguro.', noteEn: 'Prevents stashing loose ammo, medkits, or high-value barter loot in your secure container.', conflicts: ['enhanced_secure_container', 'kappa_protocol'] },
@@ -1560,7 +1652,7 @@
       { id: 'unlucky', name: 'Unlucky', type: 'neg', points: 1, isNew: false, icon: 'clover', descEn: 'Your bad luck can sometimes have dire consequences.', descPt: 'Seu azar pode, às vezes, trazer consequências terríveis (inclina eventos de RNG contra você).', notePt: 'Pode aumentar chances de travamento de arma e outros eventos aleatórios ruins.', noteEn: 'Tilts RNG outcomes unfavorably (such as weapon malfunctions and unlucky rolls).', conflicts: ['lucky'] }
     ];
 
-    // Auto-mirror all conflicts bidirectionally so both cards always display each other
+    // Auto-mirror all conflicts bidirectionally
     const byId = Object.fromEntries(MODIFIERS.map(m => [m.id, m]));
     MODIFIERS.forEach(m => {
       m.conflicts.forEach(cid => {
@@ -1576,15 +1668,16 @@
       githubRepo: '',
       streamers: [
         {
-          streamer: 'Pestily',
-          platform: 'Twitch / YouTube',
-          channelUrl: 'https://www.twitch.tv/pestily',
-          tag: 'EXEMPLO • SOLO',
-          titlePt: 'Solo Progression (Modelo)',
-          titleEn: 'Solo Progression (Template)',
-          descPt: 'Modelo de exemplo — edite o arquivo builds.json no repositório para atualizar com as builds reais.',
-          descEn: 'Example template — edit builds.json in your repository to update with real builds.',
-          perks: ['enhanced_secure_container', 'introvert', 'advanced_hideout', 'friends_extract', 'no_scav_runs', 'no_repairs', 'schizo', 'polydipsia', 'third_leg']
+          category: 'streamer',
+          streamer: 'Binas',
+          platform: 'Twitch',
+          channelUrl: 'https://www.twitch.tv/binas',
+          tag: 'BR • SOLO / SPEED',
+          titlePt: 'Season 2 Build — Binas',
+          titleEn: 'Season 2 Build — Binas',
+          descPt: 'Build solo focada em mobilidade, estamina, stealth em vegetação e economia de chaves (Introvert, Bushborne, Safecracker, Sprinter e Youth), financiada com 10 contras incluindo Deadline e No Scav Runs.',
+          descEn: 'Solo build focused on mobility, stamina, bush stealth, and key durability (Introvert, Bushborne, Safecracker, Sprinter, and Youth), funded by 10 negatives including Deadline and No Scav Runs.',
+          perks: ['introvert', 'bushborne', 'safecracker', 'sprinter', 'youth', 'no_scav_runs', 'deadline', 'three_fingered', 'loose_tongue', 'no_repairs', 'dr_jekyll', 'allergic', 'well_that_hurt', 'polydipsia', 'unlucky']
         }
       ],
       presets: [
@@ -1630,14 +1723,21 @@
         globalBannerTitle: 'MODIFICADORES GLOBAIS — SEASON 2: UNTAR CONTROL',
         globalBannerDesc: 'Estes 6 modificadores estão sempre ativos automaticamente para todos os personagens da Season 2. Eles não consomem pontos e não podem ser desativados.',
         presetBannerTitle: 'CENTRAL DE BUILDS — SEASON 2: UNTAR CONTROL',
-        presetBannerDesc: 'Explore builds de streamers (carregadas do builds.json), presets balanceados e suas builds salvas neste dispositivo.',
-        subStreamers: 'STREAMERS',
+        presetBannerDesc: 'Explore builds de streamers e usuários da comunidade (carregadas do builds.json), presets balanceados e suas builds salvas neste dispositivo.',
+        subStreamers: 'STREAMERS / USERS',
         subPresets: 'SUGERIDAS',
         subSaved: 'MINHAS BUILDS',
+        filterAll: 'TODOS',
+        filterStreamers: 'STREAMERS',
+        filterUsers: 'USUÁRIOS',
         modalTitle: 'RESUMO DA BUILD — UNTAR CONTROL',
         saveModalTitle: 'SALVAR OU ENVIAR BUILD',
+        fieldCategory: 'CATEGORIA NA ABA STREAMERS / USERS',
+        optUser: 'USUÁRIO / COMUNIDADE',
+        optStreamer: 'STREAMER',
         fieldBuildName: 'NOME DA BUILD *',
-        fieldAuthor: 'SEU NICK / STREAMER (OPCIONAL)',
+        fieldAuthorUser: 'SEU NICK *',
+        fieldAuthorStreamer: 'NOME DO STREAMER *',
         fieldUrl: 'LINK DO CANAL / VÍDEO (OPCIONAL)',
         fieldDesc: 'NOTAS / DESCRIÇÃO (OPCIONAL)',
         previewJsonLabel: 'VER JSON PRONTO PARA O BUILDS.JSON',
@@ -1663,9 +1763,9 @@
         loadPreset: 'CARREGAR',
         channelLink: 'CANAL ↗',
         emptySavedTitle: 'NENHUMA BUILD SALVA AINDA',
-        emptySavedDesc: 'Monte uma build na aba PERKS e clique em "SALVAR / ENVIAR BUILD" para guardar aqui no seu navegador ou gerar o JSON para o projeto.',
-        emptyStreamersTitle: 'NENHUMA BUILD DE STREAMER',
-        emptyStreamersDesc: 'Adicione builds no array "streamers" dentro do arquivo builds.json no seu repositório do GitHub.',
+        emptySavedDesc: 'Monte uma build na aba PERKS e clique em "SALVAR / ENVIAR BUILD" para guardar aqui no seu navegador ou enviar para a aba Streamers/Users.',
+        emptyStreamersTitle: 'NENHUMA BUILD NESTA CATEGORIA',
+        emptyStreamersDesc: 'Nenhuma build encontrada para este filtro. Seja o primeiro a enviar uma build pelo botão "+ SALVAR BUILD ATUAL"!',
         goSimulator: 'IR PARA O SIMULADOR',
         toastLinkCopied: 'LINK DA BUILD COPIADO!',
         toastTextCopied: 'RESUMO COPIADO!',
@@ -1675,7 +1775,8 @@
         toastReset: 'SELEÇÃO LIMPA!',
         toastPresetLoaded: 'BUILD CARREGADA!',
         toastNeedPerks: 'SELECIONE AO MENOS 1 PERK PRIMEIRO!',
-        toastNeedTitle: 'DIGITE UM NOME PARA A BUILD!'
+        toastNeedTitle: 'DIGITE UM NOME PARA A BUILD!',
+        toastNeedAuthor: 'DIGITE SEU NICK OU O NOME DO STREAMER!'
       },
       en: {
         filtersBtn: 'FILTERS',
@@ -1703,14 +1804,21 @@
         globalBannerTitle: 'GLOBAL MODIFIERS — SEASON 2: UNTAR CONTROL',
         globalBannerDesc: 'These 6 global modifiers are automatically active for every Season 2 character. They cost no points and cannot be disabled.',
         presetBannerTitle: 'BUILDS HUB — SEASON 2: UNTAR CONTROL',
-        presetBannerDesc: 'Browse streamer builds (loaded from builds.json), balanced presets, and your locally saved builds.',
-        subStreamers: 'STREAMERS',
+        presetBannerDesc: 'Browse streamer and community user builds (loaded from builds.json), balanced presets, and your locally saved builds.',
+        subStreamers: 'STREAMERS / USERS',
         subPresets: 'SUGGESTED',
         subSaved: 'MY BUILDS',
+        filterAll: 'ALL',
+        filterStreamers: 'STREAMERS',
+        filterUsers: 'USERS',
         modalTitle: 'BUILD SUMMARY — UNTAR CONTROL',
         saveModalTitle: 'SAVE OR SUBMIT BUILD',
+        fieldCategory: 'CATEGORY IN STREAMERS / USERS TAB',
+        optUser: 'USER / COMMUNITY',
+        optStreamer: 'STREAMER',
         fieldBuildName: 'BUILD NAME *',
-        fieldAuthor: 'YOUR NICK / STREAMER (OPTIONAL)',
+        fieldAuthorUser: 'YOUR NICKNAME *',
+        fieldAuthorStreamer: 'STREAMER NAME *',
         fieldUrl: 'CHANNEL / VIDEO URL (OPTIONAL)',
         fieldDesc: 'NOTES / DESCRIPTION (OPTIONAL)',
         previewJsonLabel: 'PREVIEW JSON FOR BUILDS.JSON',
@@ -1736,9 +1844,9 @@
         loadPreset: 'LOAD BUILD',
         channelLink: 'CHANNEL ↗',
         emptySavedTitle: 'NO SAVED BUILDS YET',
-        emptySavedDesc: 'Create a build in the PERKS tab and click "SAVE / SUBMIT BUILD" to store it locally or export JSON for the repository.',
-        emptyStreamersTitle: 'NO STREAMER BUILDS',
-        emptyStreamersDesc: 'Add entries to the "streamers" array inside builds.json in your GitHub repository.',
+        emptySavedDesc: 'Create a build in the PERKS tab and click "SAVE / SUBMIT BUILD" to store it locally or submit it to the Streamers/Users tab.',
+        emptyStreamersTitle: 'NO BUILDS IN THIS CATEGORY',
+        emptyStreamersDesc: 'No builds match this filter yet. Be the first to submit one using "+ SAVE CURRENT BUILD"!',
         goSimulator: 'GO TO SIMULATOR',
         toastLinkCopied: 'BUILD LINK COPIED!',
         toastTextCopied: 'SUMMARY COPIED!',
@@ -1748,7 +1856,8 @@
         toastReset: 'SELECTION CLEARED!',
         toastPresetLoaded: 'BUILD LOADED!',
         toastNeedPerks: 'SELECT AT LEAST 1 PERK FIRST!',
-        toastNeedTitle: 'ENTER A BUILD NAME!'
+        toastNeedTitle: 'ENTER A BUILD NAME!',
+        toastNeedAuthor: 'ENTER YOUR NICKNAME OR STREAMER NAME!'
       }
     };
 
@@ -1759,6 +1868,8 @@
       lang: 'pt',
       activeView: 'perks',
       buildsSubtab: 'streamers',
+      communityFilter: 'all', // 'all' | 'streamer' | 'user'
+      saveSubmitType: 'user', // 'user' | 'streamer'
       mobilePanel: 'pos',
       selected: new Set(),
       expandedNotes: new Set(),
@@ -1790,6 +1901,24 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function isUserEntry(entry) {
+      if (entry.category === 'user') return true;
+      if (entry.category === 'streamer') return false;
+      const tag = String(entry.tag || '').toUpperCase();
+      const plat = String(entry.platform || '').toLowerCase();
+      if (tag.includes('USER') || tag.includes('COMUNIDADE') || tag.includes('COMMUNITY')) return true;
+      if (plat === 'comunidade' || plat === 'community' || plat === 'user') return true;
+      return false;
+    }
+
+    function detectPlatform(url, isUser) {
+      const u = (url || '').toLowerCase();
+      if (u.includes('twitch.tv')) return 'Twitch';
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+      if (u.includes('kick.com')) return 'Kick';
+      return isUser ? 'Comunidade' : 'Streamer';
     }
 
     function loadSavedBuilds() {
@@ -1891,32 +2020,37 @@
     }
 
     function buildEntryJsonFromForm() {
-      const title = document.getElementById('saveBuildTitle').value.trim() || 'Minha Build S2';
-      const author = document.getElementById('saveBuildAuthor').value.trim();
+      const isUser = state.saveSubmitType === 'user';
+      const title = document.getElementById('saveBuildTitle').value.trim() || 'Build Season 2';
+      const author = document.getElementById('saveBuildAuthor').value.trim() || (isUser ? 'Usuário' : 'Streamer');
       const url = document.getElementById('saveBuildUrl').value.trim();
       const desc = document.getElementById('saveBuildDesc').value.trim();
       const perks = Array.from(state.selected);
 
-      if (author) {
-        return {
-          streamer: author,
-          platform: url.includes('youtube') || url.includes('youtu.be') ? 'YouTube' : (url.includes('twitch') ? 'Twitch' : 'Comunidade'),
-          channelUrl: url,
-          tag: 'SEASON 2',
-          titlePt: title,
-          titleEn: title,
-          descPt: desc || 'Build enviada para a Season 2: UNTAR Control.',
-          descEn: desc || 'Community/Streamer build for Season 2: UNTAR Control.',
-          perks
-        };
-      }
       return {
-        namePt: title,
-        nameEn: title,
-        descPt: desc || 'Build personalizada da Season 2.',
-        descEn: desc || 'Custom Season 2 build.',
+        category: isUser ? 'user' : 'streamer',
+        streamer: author,
+        platform: detectPlatform(url, isUser),
+        channelUrl: url,
+        tag: isUser ? 'USER • S2' : 'STREAMER • S2',
+        titlePt: title,
+        titleEn: title,
+        descPt: desc || (isUser ? 'Build da comunidade para a Season 2: UNTAR Control.' : 'Build de streamer para a Season 2: UNTAR Control.'),
+        descEn: desc || (isUser ? 'Community build for Season 2: UNTAR Control.' : 'Streamer build for Season 2: UNTAR Control.'),
         perks
       };
+    }
+
+    function refreshSaveModalLabels() {
+      const isUser = state.saveSubmitType === 'user';
+      document.querySelectorAll('.type-opt-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.stype === state.saveSubmitType);
+      });
+      const authorLabel = document.getElementById('saveAuthorLabel');
+      const authorInput = document.getElementById('saveBuildAuthor');
+      authorLabel.textContent = isUser ? t('fieldAuthorUser') : t('fieldAuthorStreamer');
+      authorInput.placeholder = isUser ? 'Ex: SeuNick, PMC_BR...' : 'Ex: Binas, Pestily, LVNDMARK...';
+      refreshSaveJsonPreview();
     }
 
     function refreshSaveJsonPreview() {
@@ -1931,6 +2065,7 @@
         el.textContent = t(el.dataset.i18n);
       });
       document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      refreshSaveModalLabels();
     }
 
     function filterAndSort(list) {
@@ -2179,25 +2314,42 @@
     }
 
     function renderBuildsHub() {
-      const streamers = state.buildsData.streamers || [];
+      const allCommunity = state.buildsData.streamers || [];
       const presets = state.buildsData.presets || [];
       const saved = state.savedBuilds || [];
 
-      document.getElementById('countStreamers').textContent = streamers.length;
+      const streamerItems = allCommunity.filter(s => !isUserEntry(s));
+      const userItems = allCommunity.filter(s => isUserEntry(s));
+
+      document.getElementById('countStreamers').textContent = allCommunity.length;
       document.getElementById('countPresets').textContent = presets.length;
       document.getElementById('countSaved').textContent = saved.length;
-      document.getElementById('tabBuildsCount').textContent = streamers.length + presets.length + saved.length;
+      document.getElementById('tabBuildsCount').textContent = allCommunity.length + presets.length + saved.length;
+
+      document.getElementById('cfAllCount').textContent = allCommunity.length;
+      document.getElementById('cfStreamerCount').textContent = streamerItems.length;
+      document.getElementById('cfUserCount').textContent = userItems.length;
 
       document.querySelectorAll('.builds-subtab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.buildtab === state.buildsSubtab);
       });
 
+      const filterBar = document.getElementById('communityFilterBar');
+      filterBar.style.display = state.buildsSubtab === 'streamers' ? 'flex' : 'none';
+      document.querySelectorAll('.filter-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cfilter === state.communityFilter);
+      });
+
       const grid = document.getElementById('buildsGrid');
       grid.innerHTML = '';
 
-      // 1) STREAMERS
+      // 1) STREAMERS / USERS
       if (state.buildsSubtab === 'streamers') {
-        if (streamers.length === 0) {
+        const list = state.communityFilter === 'streamer'
+          ? streamerItems
+          : (state.communityFilter === 'user' ? userItems : allCommunity);
+
+        if (list.length === 0) {
           grid.innerHTML = `
             <div class="builds-empty-state">
               <h3>${t('emptyStreamersTitle')}</h3>
@@ -2205,14 +2357,16 @@
             </div>`;
           return;
         }
-        streamers.forEach(s => {
+
+        list.forEach(s => {
+          const isUser = isUserEntry(s);
           const stats = computeTotalsForIds(s.perks || []);
           const conflicts = findConflictsInList(s.perks || []);
           const balClass = stats.balance < 0 ? 'bad' : 'ok';
           const title = state.lang === 'pt' ? (s.titlePt || s.titleEn || '') : (s.titleEn || s.titlePt || '');
           const desc = state.lang === 'pt' ? (s.descPt || s.descEn || '') : (s.descEn || s.descPt || '');
           const card = document.createElement('div');
-          card.className = 'preset-card streamer-card';
+          card.className = `preset-card ${isUser ? 'user-card' : 'streamer-card'}`;
           card.innerHTML = `
             <div>
               <div class="streamer-top">
@@ -2318,9 +2472,19 @@
         card.querySelector('[data-action="load"]').addEventListener('click', () => loadBuildIntoSimulator(b.perks || []));
 
         card.querySelector('[data-action="json"]').addEventListener('click', async () => {
-          const obj = b.author
-            ? { streamer: b.author, platform: 'Comunidade', channelUrl: b.url || '', tag: 'COMUNIDADE', titlePt: b.title, titleEn: b.title, descPt: b.desc || '', descEn: b.desc || '', perks: b.perks }
-            : { namePt: b.title, nameEn: b.title, descPt: b.desc || '', descEn: b.desc || '', perks: b.perks };
+          const isUser = b.category !== 'streamer';
+          const obj = {
+            category: isUser ? 'user' : 'streamer',
+            streamer: b.author || (isUser ? 'Usuário' : 'Streamer'),
+            platform: detectPlatform(b.url || '', isUser),
+            channelUrl: b.url || '',
+            tag: isUser ? 'USER • S2' : 'STREAMER • S2',
+            titlePt: b.title,
+            titleEn: b.title,
+            descPt: b.desc || '',
+            descEn: b.desc || '',
+            perks: b.perks
+          };
           try {
             await navigator.clipboard.writeText(JSON.stringify(obj, null, 2));
             showToast(t('toastJsonCopied'));
@@ -2423,7 +2587,7 @@
       }
       const ghBtn = document.getElementById('submitGithubBtn');
       ghBtn.style.display = state.buildsData.githubRepo ? 'inline-flex' : 'none';
-      refreshSaveJsonPreview();
+      refreshSaveModalLabels();
       document.getElementById('saveModal').classList.add('open');
       document.getElementById('saveBuildTitle').focus();
     }
@@ -2456,6 +2620,20 @@
       btn.addEventListener('click', () => {
         state.buildsSubtab = btn.dataset.buildtab;
         renderBuildsHub();
+      });
+    });
+
+    document.querySelectorAll('.filter-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.communityFilter = btn.dataset.cfilter;
+        renderBuildsHub();
+      });
+    });
+
+    document.querySelectorAll('.type-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.saveSubmitType = btn.dataset.stype;
+        refreshSaveModalLabels();
       });
     });
 
@@ -2535,6 +2713,7 @@
       }
       state.savedBuilds.unshift({
         id: Date.now().toString(36),
+        category: state.saveSubmitType,
         title,
         author: document.getElementById('saveBuildAuthor').value.trim(),
         url: document.getElementById('saveBuildUrl').value.trim(),
@@ -2561,9 +2740,21 @@
     document.getElementById('submitGithubBtn').addEventListener('click', () => {
       const repo = state.buildsData.githubRepo;
       if (!repo) return;
+      const titleVal = document.getElementById('saveBuildTitle').value.trim();
+      const authorVal = document.getElementById('saveBuildAuthor').value.trim();
+      if (!titleVal) {
+        showToast(t('toastNeedTitle'));
+        document.getElementById('saveBuildTitle').focus();
+        return;
+      }
+      if (!authorVal) {
+        showToast(t('toastNeedAuthor'));
+        document.getElementById('saveBuildAuthor').focus();
+        return;
+      }
       const entry = buildEntryJsonFromForm();
-      const issueTitle = `[Build S2] ${entry.streamer ? entry.streamer + ' - ' : ''}${entry.titlePt || entry.namePt}`;
-      const issueBody = `Sugestão de build para adicionar no \`builds.json\`:\n\n\`\`\`json\n${JSON.stringify(entry, null, 2)}\n\`\`\``;
+      const issueTitle = `[Build S2] ${entry.streamer} - ${entry.titlePt}`;
+      const issueBody = `Envio de build para append automático no \`builds.json\`:\n\n\`\`\`json\n${JSON.stringify(entry, null, 2)}\n\`\`\``;
       const url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     });
