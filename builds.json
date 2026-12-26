@@ -2,43 +2,30 @@
   "githubRepo": "",
   "streamers": [
     {
-      "streamer": "Pestily",
-      "platform": "Twitch / YouTube",
-      "channelUrl": "https://www.twitch.tv/pestily",
-      "tag": "EXEMPLO • SOLO",
-      "titlePt": "Solo Progression (Modelo)",
-      "titleEn": "Solo Progression (Template)",
-      "descPt": "Modelo de exemplo — substitua os IDs abaixo pela build oficial do streamer na Season 2.",
-      "descEn": "Example template — replace the perk IDs below with the streamer's official Season 2 picks.",
-      "perks": [
-        "enhanced_secure_container",
-        "introvert",
-        "advanced_hideout",
-        "friends_extract",
-        "no_scav_runs",
-        "no_repairs",
-        "schizo",
-        "polydipsia",
-        "third_leg"
-      ]
-    },
-    {
-      "streamer": "LVNDMARK",
+      "streamer": "Binas",
       "platform": "Twitch",
-      "channelUrl": "https://www.twitch.tv/lvndmark",
-      "tag": "EXEMPLO • PVP",
-      "titlePt": "Full W-Key PvP (Modelo)",
-      "titleEn": "Full W-Key PvP (Template)",
-      "descPt": "Modelo de exemplo — substitua os IDs abaixo pela build oficial do streamer na Season 2.",
-      "descEn": "Example template — replace the perk IDs below with the streamer's official Season 2 picks.",
+      "channelUrl": "https://www.twitch.tv/binas",
+      "tag": "BR • SOLO / SPEED",
+      "titlePt": "Season 2 Build — Binas",
+      "titleEn": "Season 2 Build — Binas",
+      "descPt": "Build solo focada em mobilidade, estamina, stealth em vegetação e economia de chaves (Introvert, Bushborne, Safecracker, Sprinter e Youth), financiada com 10 contras incluindo Deadline e No Scav Runs.",
+      "descEn": "Solo build focused on mobility, stamina, bush stealth, and key durability (Introvert, Bushborne, Safecracker, Sprinter, and Youth), funded by 10 negatives including Deadline and No Scav Runs.",
       "perks": [
-        "thrombophilia",
+        "introvert",
+        "bushborne",
+        "safecracker",
         "sprinter",
+        "youth",
         "no_scav_runs",
-        "no_repairs",
-        "zero_to_hero",
+        "deadline",
+        "three_fingered",
         "loose_tongue",
-        "polydipsia"
+        "no_repairs",
+        "dr_jekyll",
+        "allergic",
+        "well_that_hurt",
+        "polydipsia",
+        "unlucky"
       ]
     }
   ],
