@@ -2,8 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Escape from Tarkov — Season 2: UNTAR Control | Perk Simulator</title>
+  <meta name="description" content="Simulador interativo de perks da Season 2: UNTAR Control de Escape from Tarkov. Monte sua build com saldo, conflitos e links compartilháveis." />
+  <meta name="theme-color" content="#111315" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Escape from Tarkov — Season 2: UNTAR Control | Perk Simulator" />
+  <meta property="og:description" content="Simule seus prós (+) e contras (-) com os 62 modificadores da Season 2 em PT-BR/EN, travas de incompatibilidade, presets e link direto da build." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -44,6 +50,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -68,9 +75,10 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+      min-height: 100dvh;
     }
 
-    /* Custom Scrollbars - Tarkov style */
+    /* Custom Scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -94,9 +102,8 @@
       display: flex;
       align-items: stretch;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       min-height: 46px;
-      flex-wrap: wrap;
       user-select: none;
     }
 
@@ -105,6 +112,10 @@
       align-items: stretch;
       gap: 2px;
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .eft-nav-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .eft-tab {
@@ -125,6 +136,7 @@
       transition: all 0.14s ease;
       white-space: nowrap;
       position: relative;
+      min-height: 44px;
     }
 
     .eft-tab.disabled-tab {
@@ -158,8 +170,9 @@
     .eft-topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 6px 0;
+      flex-shrink: 0;
     }
 
     .season-badge {
@@ -174,6 +187,7 @@
       letter-spacing: 1px;
       font-size: 13px;
       color: #8cc8f7;
+      white-space: nowrap;
     }
 
     .season-badge .un-dot {
@@ -181,6 +195,7 @@
       height: 8px;
       background: #5baef0;
       box-shadow: 0 0 8px #5baef0;
+      flex-shrink: 0;
     }
 
     .lang-switch {
@@ -193,7 +208,7 @@
       font-family: var(--font-hud);
       font-size: 12px;
       letter-spacing: 0.8px;
-      padding: 4px 9px;
+      padding: 5px 9px;
       border: none;
       background: transparent;
       color: var(--eft-sand-dim);
@@ -207,6 +222,11 @@
       font-weight: 700;
     }
 
+    /* MOBILE STICKY HUD BAR (Hidden on Desktop) */
+    .mobile-sticky-hud {
+      display: none;
+    }
+
     /* SUBHEADER CONTROLS BAR */
     .hud-toolbar {
       background: #121417;
@@ -215,15 +235,48 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .toolbar-left {
+    .toolbar-primary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-filters {
       display: flex;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    .mobile-filter-toggle {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #1a1d21;
+      border: 1px solid var(--border-mid);
+      color: var(--eft-sand);
+      font-family: var(--font-hud);
+      font-size: 14px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 0 12px;
+      height: 38px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mobile-filter-toggle.active {
+      background: var(--eft-sand);
+      color: #0e1012;
+      border-color: var(--eft-sand);
+      font-weight: 700;
     }
 
     .search-box {
@@ -241,6 +294,7 @@
       font-size: 12px;
       outline: none;
       transition: border-color 0.15s;
+      height: 32px;
     }
 
     .search-box input:focus {
@@ -269,6 +323,7 @@
       text-transform: uppercase;
       outline: none;
       cursor: pointer;
+      height: 32px;
     }
 
     .toggle-check {
@@ -284,6 +339,8 @@
     .toggle-check input {
       accent-color: var(--eft-sand);
       cursor: pointer;
+      width: 15px;
+      height: 15px;
     }
 
     .toolbar-right {
@@ -312,7 +369,7 @@
       flex-direction: column;
     }
 
-    /* 3-COLUMN PERK SIMULATOR LAYOUT (Matches Tarkov HUD) */
+    /* 3-COLUMN PERK SIMULATOR LAYOUT */
     .perks-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 370px;
@@ -369,6 +426,7 @@
       font-size: 18px;
       font-weight: 700;
       line-height: 1;
+      flex-shrink: 0;
     }
 
     .sign-badge.pos {
@@ -406,6 +464,7 @@
       background: #0d0f11;
       border: 1px solid var(--border-dim);
       padding: 3px 9px;
+      white-space: nowrap;
     }
 
     .perk-list {
@@ -428,7 +487,7 @@
       gap: 10px;
       align-items: start;
       cursor: pointer;
-      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+      transition: background 0.12s, border-color 0.12s;
       position: relative;
       user-select: none;
     }
@@ -460,7 +519,7 @@
     }
 
     .perk-card.blocked {
-      opacity: 0.42;
+      opacity: 0.45;
       background: repeating-linear-gradient(
         -45deg,
         #16181b,
@@ -550,7 +609,7 @@
 
     .perk-desc {
       font-size: 12px;
-      line-height: 1.4;
+      line-height: 1.42;
       color: #b4afa2;
     }
 
@@ -563,6 +622,30 @@
       text-transform: uppercase;
     }
 
+    .perk-inline-note {
+      display: none;
+      margin-top: 7px;
+      padding: 7px 9px;
+      background: rgba(10, 12, 14, 0.8);
+      border-left: 2px solid #5baef0;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #a8d2f5;
+    }
+
+    .perk-card.expanded .perk-inline-note {
+      display: block;
+    }
+
+    .perk-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      align-self: stretch;
+      justify-content: space-between;
+    }
+
     .perk-pts {
       font-family: var(--font-hud);
       font-size: 18px;
@@ -573,7 +656,6 @@
       border: 1px solid var(--border-mid);
       background: #101214;
       letter-spacing: 0.5px;
-      align-self: center;
     }
 
     .perk-pts.cost {
@@ -584,6 +666,29 @@
     .perk-pts.gain {
       color: #7cc95c;
       border-color: rgba(106, 176, 76, 0.35);
+    }
+
+    .perk-info-btn {
+      width: 24px;
+      height: 24px;
+      background: #101214;
+      border: 1px solid var(--border-mid);
+      color: var(--eft-sand-dim);
+      font-family: var(--font-hud);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .perk-info-btn:hover,
+    .perk-card.expanded .perk-info-btn {
+      border-color: #5baef0;
+      color: #8cc8f7;
+      background: rgba(91, 174, 240, 0.15);
     }
 
     /* RIGHT SUMMARY COLUMN */
@@ -679,7 +784,7 @@
       color: #f08686;
     }
 
-    /* INSPECTOR BOX */
+    /* INSPECTOR BOX (Desktop) */
     .inspector-box {
       padding: 10px 14px;
       background: #131518;
@@ -741,7 +846,7 @@
       padding: 8px 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .selected-empty {
@@ -758,7 +863,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 9px;
+      padding: 7px 10px;
       background: #1a1d21;
       border: 1px solid var(--border-dim);
       border-left: 3px solid var(--border-mid);
@@ -797,13 +902,13 @@
       background: transparent;
       border: 1px solid var(--border-mid);
       color: var(--eft-sand-dim);
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 15px;
       line-height: 1;
     }
     .remove-btn:hover {
@@ -829,7 +934,7 @@
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border-light);
       background: #1d2024;
       color: var(--eft-sand-bright);
@@ -901,8 +1006,8 @@
 
     .global-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
     }
 
     .global-card {
@@ -922,8 +1027,8 @@
 
     .preset-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
     }
 
     .preset-card {
@@ -966,7 +1071,7 @@
     /* TOAST & MODAL */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: var(--eft-sand);
@@ -976,12 +1081,14 @@
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
-      padding: 9px 18px;
+      padding: 10px 18px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
       z-index: 999;
+      max-width: 92vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -992,11 +1099,11 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 1000;
     }
 
@@ -1030,8 +1137,8 @@
     }
 
     .modal-content {
-      padding: 16px;
-      max-height: 65vh;
+      padding: 14px;
+      max-height: 62vh;
       overflow-y: auto;
     }
 
@@ -1042,6 +1149,7 @@
       font-family: monospace;
       font-size: 12px;
       white-space: pre-wrap;
+      word-break: break-word;
       color: var(--eft-sand);
       line-height: 1.5;
     }
@@ -1054,40 +1162,317 @@
       gap: 8px;
     }
 
-    /* RESPONSIVE */
+    .empty-search {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--eft-muted);
+      font-family: var(--font-hud);
+      font-size: 15px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       TABLET & MOBILE RESPONSIVE EXPERIENCE (<= 980px)
+       ========================================================================= */
     @media (max-width: 1180px) {
-      .perks-grid {
-        grid-template-columns: 1fr 1fr;
-        height: auto;
-      }
-      .hud-column.summary-col {
-        grid-column: span 2;
-      }
-      .perk-list {
-        max-height: 560px;
+      .eft-tab.disabled-tab {
+        display: none;
       }
     }
 
-    @media (max-width: 780px) {
-      .perks-grid {
-        grid-template-columns: 1fr;
-        padding: 10px;
+    @media (max-width: 980px) {
+      .eft-topbar {
+        padding: 0 10px;
+        gap: 6px;
       }
-      .hud-column.summary-col {
-        grid-column: span 1;
+
+      .eft-tab {
+        padding: 0 11px;
+        font-size: 14px;
       }
+
+      .season-badge {
+        display: none;
+      }
+
+      /* Sticky Mobile HUD: Live Points + 3-way Switcher */
+      .mobile-sticky-hud {
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        z-index: 80;
+        background: rgba(14, 16, 18, 0.96);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border-mid);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      }
+
+      .mobile-balance-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border-dim);
+        gap: 10px;
+      }
+
+      .mob-bal-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mob-bal-val {
+        font-family: var(--font-hud);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+        min-width: 34px;
+        color: var(--eft-sand-bright);
+      }
+      .mob-bal-val.valid-pos { color: var(--pos-color); }
+      .mob-bal-val.invalid { color: var(--neg-color); }
+
+      .mob-bal-meta {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+      }
+
+      .mob-bal-title {
+        font-family: var(--font-hud);
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--eft-muted);
+      }
+
+      .mob-bal-sub {
+        font-family: var(--font-hud);
+        font-size: 13px;
+        letter-spacing: 0.5px;
+      }
+      .mob-bal-sub .g { color: var(--pos-color); }
+      .mob-bal-sub .c { color: var(--neg-color); }
+
+      .mob-status-pill {
+        font-family: var(--font-hud);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        padding: 4px 9px;
+        border: 1px solid var(--border-mid);
+        background: #17191c;
+        color: var(--eft-sand-dim);
+        white-space: nowrap;
+      }
+      .mob-status-pill.valid {
+        background: rgba(106, 176, 76, 0.16);
+        border-color: var(--pos-border);
+        color: #9be07b;
+      }
+      .mob-status-pill.invalid {
+        background: rgba(207, 70, 70, 0.18);
+        border-color: var(--neg-border);
+        color: #f08686;
+      }
+
+      .mobile-subtabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        background: #0e1012;
+      }
+
+      .mobile-subtab {
+        font-family: var(--font-hud);
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 10px 6px;
+        background: transparent;
+        border: none;
+        border-bottom: 3px solid transparent;
+        color: var(--eft-sand-dim);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .mobile-subtab .m-count {
+        font-size: 12px;
+        padding: 1px 5px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .mobile-subtab.active[data-panel="pos"] {
+        color: #9be07b;
+        border-bottom-color: var(--pos-color);
+        background: rgba(106, 176, 76, 0.1);
+      }
+      .mobile-subtab.active[data-panel="neg"] {
+        color: #f08686;
+        border-bottom-color: var(--neg-color);
+        background: rgba(207, 70, 70, 0.1);
+      }
+      .mobile-subtab.active[data-panel="summary"] {
+        color: var(--eft-sand-bright);
+        border-bottom-color: var(--eft-sand);
+        background: rgba(216, 209, 190, 0.1);
+      }
+
+      /* Mobile Toolbar */
+      .hud-toolbar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .toolbar-primary {
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
       .search-box {
+        flex: 1;
+        width: auto;
+      }
+
+      .search-box input {
+        font-size: 16px; /* Prevents Safari iOS auto-zoom */
+        height: 38px;
+        padding: 6px 10px 6px 32px;
+      }
+
+      .mobile-filter-toggle {
+        display: inline-flex;
+      }
+
+      .toolbar-filters {
+        display: none;
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-dim);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .toolbar-filters.open {
+        display: flex;
+      }
+
+      .hud-select {
+        font-size: 16px;
+        height: 38px;
         width: 100%;
       }
-      .eft-tab.disabled-tab {
+
+      .toggle-check {
+        font-size: 13px;
+        padding: 2px 0;
+      }
+
+      .toggle-check input {
+        width: 18px;
+        height: 18px;
+      }
+
+      .toolbar-right {
         display: none;
+      }
+
+      /* Single Active Panel Layout (No nested scroll traps!) */
+      .perks-grid {
+        display: block;
+        height: auto;
+        padding: 10px 10px calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .hud-column {
+        display: none;
+        height: auto;
+      }
+
+      .hud-column.mobile-active {
+        display: flex;
+      }
+
+      .perk-list,
+      .selected-list {
+        overflow-y: visible;
+        max-height: none;
+        padding: 8px;
+        gap: 8px;
+      }
+
+      .summary-body {
+        overflow: visible;
+      }
+
+      .inspector-box {
+        display: none; /* Replaced by tap-to-expand info button on cards */
+      }
+
+      .perk-card {
+        padding: 11px 10px;
+        grid-template-columns: 38px 1fr auto;
+        gap: 9px;
+      }
+
+      .perk-icon {
+        width: 38px;
+        height: 38px;
+      }
+
+      .perk-name {
+        font-size: 16px;
+      }
+
+      .perk-desc {
+        font-size: 12.5px;
+      }
+
+      .perk-info-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+
+      .remove-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 17px;
+      }
+
+      .page-panel {
+        padding: 12px 10px 24px;
+      }
+
+      .section-banner {
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+
+      .section-banner h2 {
+        font-size: 19px;
+      }
+
+      .global-grid,
+      .preset-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- TOP NAVIGATION BAR (Tarkov Character HUD Style) -->
+  <!-- TOP NAVIGATION BAR -->
   <header class="eft-topbar">
     <nav class="eft-nav-tabs" aria-label="Tarkov HUD Navigation">
       <button class="eft-tab disabled-tab" type="button">OVERALL</button>
@@ -1101,7 +1486,7 @@
         GLOBAL <span class="tab-pill">6</span>
       </button>
       <button class="eft-tab" data-view="presets" type="button">
-        BUILDS / PRESETS
+        BUILDS
       </button>
     </nav>
 
@@ -1111,40 +1496,76 @@
         <span>SEASON 2: UNTAR CONTROL</span>
       </div>
       <div class="lang-switch" title="Idioma das descrições">
-        <button class="lang-btn active" data-lang="pt" type="button">PT-BR</button>
-        <button class="lang-btn" data-lang="en" type="button">EN (WIKI)</button>
+        <button class="lang-btn active" data-lang="pt" type="button">PT</button>
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
       </div>
     </div>
   </header>
 
-  <!-- TOOLBAR (Only visible in Perks tab) -->
+  <!-- MOBILE STICKY HUD (Visible only on mobile/tablet in Perks tab) -->
+  <div class="mobile-sticky-hud" id="mobileStickyHud">
+    <div class="mobile-balance-strip">
+      <div class="mob-bal-left">
+        <div class="mob-bal-val" id="mobBalance">0</div>
+        <div class="mob-bal-meta">
+          <span class="mob-bal-title" data-i18n="pointsBalance">SALDO DE PONTOS</span>
+          <span class="mob-bal-sub">
+            <span class="g" id="mobEarned">+0</span> / <span class="c" id="mobSpent">0</span>
+          </span>
+        </div>
+      </div>
+      <div class="mob-status-pill" id="mobStatusPill">VAZIO</div>
+    </div>
+    <div class="mobile-subtabs">
+      <button class="mobile-subtab active" data-panel="pos" type="button">
+        <span data-i18n="mobPos">PRÓS (+)</span>
+        <span class="m-count" id="mobPosCount">0</span>
+      </button>
+      <button class="mobile-subtab" data-panel="neg" type="button">
+        <span data-i18n="mobNeg">CONTRAS (-)</span>
+        <span class="m-count" id="mobNegCount">0</span>
+      </button>
+      <button class="mobile-subtab" data-panel="summary" type="button">
+        <span data-i18n="mobSum">RESUMO</span>
+        <span class="m-count" id="mobTotalCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOOLBAR (Visible in Perks tab) -->
   <div class="hud-toolbar" id="perksToolbar">
-    <div class="toolbar-left">
+    <div class="toolbar-primary">
       <div class="search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="searchInput" placeholder="Buscar perk ou efeito (ex: stamina, kappa, flea...)" />
+        <input type="text" id="searchInput" placeholder="Buscar perk ou efeito..." />
       </div>
 
-      <select id="sortSelect" class="hud-select">
-        <option value="default">Ordenar: Padrão Wiki</option>
-        <option value="points-asc">Pontos: Menor → Maior</option>
-        <option value="points-desc">Pontos: Maior → Menor</option>
-        <option value="name">Ordem Alfabética (A–Z)</option>
-        <option value="selected">Selecionados Primeiro</option>
-      </select>
+      <button class="mobile-filter-toggle" id="mobileFilterToggle" type="button">
+        <span data-i18n="filtersBtn">FILTROS</span> ▾
+      </button>
 
-      <label class="toggle-check">
-        <input type="checkbox" id="onlyNewToggle" />
-        <span data-i18n="onlyNew">Apenas novos da Season 2</span>
-      </label>
+      <div class="toolbar-filters" id="toolbarFilters">
+        <select id="sortSelect" class="hud-select">
+          <option value="default">Ordenar: Padrão Wiki</option>
+          <option value="points-asc">Pontos: Menor → Maior</option>
+          <option value="points-desc">Pontos: Maior → Menor</option>
+          <option value="name">Ordem Alfabética (A–Z)</option>
+          <option value="selected">Selecionados Primeiro</option>
+        </select>
 
-      <label class="toggle-check">
-        <input type="checkbox" id="ignoreConflictsToggle" />
-        <span data-i18n="ignoreConflicts">Ignorar incompatibilidades</span>
-      </label>
+        <label class="toggle-check">
+          <input type="checkbox" id="onlyNewToggle" />
+          <span data-i18n="onlyNew">Apenas novos da Season 2</span>
+        </label>
+
+        <label class="toggle-check">
+          <input type="checkbox" id="ignoreConflictsToggle" />
+          <span data-i18n="ignoreConflicts">Ignorar incompatibilidades</span>
+        </label>
+      </div>
     </div>
 
     <div class="toolbar-right">
@@ -1162,7 +1583,7 @@
       <div class="perks-grid">
 
         <!-- COLUMN 1: POSITIVE MODIFIERS (PROS) -->
-        <div class="hud-column">
+        <div class="hud-column mobile-active" id="col-pos">
           <div class="hud-col-header pos-header">
             <div class="col-title-wrap">
               <span class="sign-badge pos">+</span>
@@ -1177,7 +1598,7 @@
         </div>
 
         <!-- COLUMN 2: NEGATIVE MODIFIERS (CONS) -->
-        <div class="hud-column">
+        <div class="hud-column" id="col-neg">
           <div class="hud-col-header neg-header">
             <div class="col-title-wrap">
               <span class="sign-badge neg">-</span>
@@ -1192,7 +1613,7 @@
         </div>
 
         <!-- COLUMN 3: SUMMARY & SELECTED PERKS -->
-        <aside class="hud-column summary-col">
+        <aside class="hud-column summary-col" id="col-summary">
           <div class="hud-col-header sum-header">
             <div class="col-title-wrap">
               <div>
@@ -1225,7 +1646,7 @@
               </div>
             </div>
 
-            <!-- HOVER INSPECTOR -->
+            <!-- HOVER INSPECTOR (Desktop) -->
             <div class="inspector-box" id="inspectorBox">
               <div class="inspector-kicker">
                 <span data-i18n="inspectorHeader">DETALHES DO MODIFICADOR</span>
@@ -2074,7 +2495,7 @@
         icon: 'pill',
         descEn: 'Become allergic to 4 random items from the Provisions or Medication category.',
         descPt: 'Torna seu personagem alérgico a 4 itens aleatórios de Provisões ou Medicamentos.',
-        notePt: 'Definido na criação do personagem (pode testar em Practice Mode). Causa 3 efeitos negativos aleatórios (dor, tremor, visão túnel ou dreno -6/s) ao usar em raid.',
+        notePt: 'Definido na criação do personagem (pode testar em Practice Mode). Causa 3 efeitos negativos aleatórios ao usar em raid.',
         noteEn: 'Rolled at character creation (testable in Practice Mode). Triggers 3 random debuffs on use in raid (no effect in Hideout).',
         conflicts: []
       },
@@ -2087,7 +2508,7 @@
         icon: 'box',
         descEn: 'Secure container can only be filled with cash, keys, dogtags, stimulants, special equipment, certain containers, and Battle Pass documents.',
         descPt: 'O contêiner seguro só pode guardar dinheiro, chaves, dogtags, estimulantes, equipamentos especiais, certos contêineres (keytool, docs, sicc, etc.) e documentos do Battle Pass.',
-        notePt: 'Impede guardar munição solta, medkits ou loot valioso como LEDX/GPU na bunda.',
+        notePt: 'Impede guardar munição solta, medkits ou loot valioso como LEDX/GPU no container seguro.',
         noteEn: 'Prevents stashing loose ammo, medkits, or high-value barter loot in your secure container.',
         conflicts: ['enhanced_secure_container', 'kappa_protocol']
       },
@@ -2175,6 +2596,10 @@
     // =========================================================================
     const I18N = {
       pt: {
+        filtersBtn: 'FILTROS',
+        mobPos: 'PRÓS (+)',
+        mobNeg: 'CONTRAS (-)',
+        mobSum: 'RESUMO',
         onlyNew: 'Apenas novos da Season 2',
         ignoreConflicts: 'Ignorar incompatibilidades',
         posTitle: 'POSITIVE MODIFIERS (PRÓS)',
@@ -2197,11 +2622,15 @@
         presetBannerDesc: 'Carregue uma build balanceada (saldo 0) diretamente no simulador e personalize conforme seu estilo de jogo.',
         modalTitle: 'RESUMO DA BUILD — UNTAR CONTROL',
         copyTextBtn: 'COPIAR TEXTO',
-        searchPlaceholder: 'Buscar perk ou efeito (ex: stamina, kappa, flea...)',
+        searchPlaceholder: 'Buscar perk ou efeito (ex: stamina, kappa...)',
         statusEmpty: 'SELECIONE MODIFICADORES PARA SIMULAR',
         statusValid: 'BUILD VÁLIDA — PRONTO PARA A TEMPORADA',
         statusInvalid: 'SALDO NEGATIVO — ADICIONE CONTRAS (+)',
-        selectedEmpty: 'Nenhum modificador selecionado ainda.<br>Clique nos <b>Prós (-)</b> e <b>Contras (+)</b> ao lado para montar sua build.',
+        mobPillEmpty: 'VAZIO',
+        mobPillValid: 'VÁLIDA ✓',
+        mobPillInvalid: 'FALTAM PTS',
+        selectedEmpty: 'Nenhum modificador selecionado ainda.<br>Toque em <b>Prós (+)</b> e <b>Contras (-)</b> para montar sua build.',
+        emptySearch: 'Nenhum modificador encontrado.',
         conflictPrefix: 'Incompatível com: ',
         tagNew: 'NOVO S2',
         tagSelected: 'ATIVO',
@@ -2209,9 +2638,13 @@
         toastLinkCopied: 'LINK DA BUILD COPIADO!',
         toastTextCopied: 'RESUMO DA BUILD COPIADO!',
         toastReset: 'SELEÇÃO LIMPA!',
-        toastPresetLoaded: 'BUILD CARREGADA NO SIMULADOR!'
+        toastPresetLoaded: 'BUILD CARREGADA!'
       },
       en: {
+        filtersBtn: 'FILTERS',
+        mobPos: 'PROS (+)',
+        mobNeg: 'CONS (-)',
+        mobSum: 'SUMMARY',
         onlyNew: 'Season 2 new only',
         ignoreConflicts: 'Ignore incompatibilities',
         posTitle: 'POSITIVE MODIFIERS (PROS)',
@@ -2234,11 +2667,15 @@
         presetBannerDesc: 'Load a balanced (0-point) build directly into the simulator and tweak it to match your playstyle.',
         modalTitle: 'BUILD SUMMARY — UNTAR CONTROL',
         copyTextBtn: 'COPY TEXT',
-        searchPlaceholder: 'Search perk or effect (e.g. stamina, kappa, flea...)',
+        searchPlaceholder: 'Search perk or effect (e.g. stamina, kappa...)',
         statusEmpty: 'SELECT MODIFIERS TO SIMULATE',
         statusValid: 'VALID BUILD — READY FOR DEPLOYMENT',
         statusInvalid: 'INSUFFICIENT POINTS — PICK MORE CONS (+)',
-        selectedEmpty: 'No modifiers selected yet.<br>Click <b>Pros (-)</b> and <b>Cons (+)</b> on the left to assemble your build.',
+        mobPillEmpty: 'EMPTY',
+        mobPillValid: 'VALID ✓',
+        mobPillInvalid: 'NEED PTS',
+        selectedEmpty: 'No modifiers selected yet.<br>Tap <b>Pros (+)</b> and <b>Cons (-)</b> to assemble your build.',
+        emptySearch: 'No matching modifiers found.',
         conflictPrefix: 'Incompatible with: ',
         tagNew: 'NEW S2',
         tagSelected: 'PICKED',
@@ -2256,7 +2693,9 @@
     const state = {
       lang: 'pt',
       activeView: 'perks',
+      mobilePanel: 'pos', // 'pos' | 'neg' | 'summary'
       selected: new Set(),
+      expandedNotes: new Set(),
       search: '',
       sort: 'default',
       onlyNew: false,
@@ -2337,6 +2776,9 @@
         raw.forEach(id => {
           if (byId[id]) state.selected.add(id);
         });
+        if (state.selected.size > 0 && window.innerWidth <= 980) {
+          state.mobilePanel = 'summary';
+        }
       }
     }
 
@@ -2381,13 +2823,24 @@
 
     function renderPerkCard(mod) {
       const isSel = state.selected.has(mod.id);
+      const isExp = state.expandedNotes.has(mod.id);
       const blockers = isSel ? [] : getBlockingSelected(mod);
       const isBlocked = blockers.length > 0;
       const desc = state.lang === 'pt' ? mod.descPt : mod.descEn;
       const ptsText = mod.points > 0 ? `+${mod.points}` : `${mod.points}`;
 
+      const noteText = state.lang === 'pt' ? mod.notePt : mod.noteEn;
+      const conflictNames = mod.conflicts.map(cid => byId[cid]?.name).filter(Boolean);
+      const inlineParts = [];
+      if (noteText) inlineParts.push(`▸ ${noteText}`);
+      if (conflictNames.length > 0) inlineParts.push(`✕ ${t('conflictPrefix')}${conflictNames.join(', ')}`);
+
       const card = document.createElement('div');
-      card.className = `perk-card type-${mod.type}` + (isSel ? ' selected' : '') + (isBlocked ? ' blocked' : '');
+      card.className =
+        `perk-card type-${mod.type}` +
+        (isSel ? ' selected' : '') +
+        (isBlocked ? ' blocked' : '') +
+        (isExp ? ' expanded' : '');
       card.dataset.id = mod.id;
 
       card.innerHTML = `
@@ -2400,11 +2853,30 @@
           </div>
           <div class="perk-desc">${desc}</div>
           ${isBlocked ? `<div class="perk-conflict-msg">⚠ ${t('conflictPrefix')}${blockers.join(', ')}</div>` : ''}
+          ${inlineParts.length ? `<div class="perk-inline-note">${inlineParts.join('<br>')}</div>` : ''}
         </div>
-        <div class="perk-pts ${mod.type === 'pos' ? 'cost' : 'gain'}">${ptsText}</div>
+        <div class="perk-right-col">
+          <div class="perk-pts ${mod.type === 'pos' ? 'cost' : 'gain'}">${ptsText}</div>
+          ${inlineParts.length ? `<button class="perk-info-btn" type="button" title="Detalhes / Notas">i</button>` : ''}
+        </div>
       `;
 
       card.addEventListener('mouseenter', () => updateInspector(mod.id));
+
+      const infoBtn = card.querySelector('.perk-info-btn');
+      if (infoBtn) {
+        infoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.expandedNotes.has(mod.id)) {
+            state.expandedNotes.delete(mod.id);
+          } else {
+            state.expandedNotes.add(mod.id);
+          }
+          card.classList.toggle('expanded');
+          updateInspector(mod.id);
+        });
+      }
+
       card.addEventListener('click', () => togglePerk(mod.id));
       return card;
     }
@@ -2418,8 +2890,17 @@
       const posMods = filterAndSort(MODIFIERS.filter(m => m.type === 'pos'));
       const negMods = filterAndSort(MODIFIERS.filter(m => m.type === 'neg'));
 
-      posMods.forEach(m => posList.appendChild(renderPerkCard(m)));
-      negMods.forEach(m => negList.appendChild(renderPerkCard(m)));
+      if (posMods.length === 0) {
+        posList.innerHTML = `<div class="empty-search">${t('emptySearch')}</div>`;
+      } else {
+        posMods.forEach(m => posList.appendChild(renderPerkCard(m)));
+      }
+
+      if (negMods.length === 0) {
+        negList.innerHTML = `<div class="empty-search">${t('emptySearch')}</div>`;
+      } else {
+        negMods.forEach(m => negList.appendChild(renderPerkCard(m)));
+      }
     }
 
     function updateInspector(modId) {
@@ -2458,27 +2939,48 @@
       document.getElementById('tabPerksCount').textContent = totalCount;
       document.getElementById('selectedBreakdown').textContent = `${posCount} (+) / ${negCount} (-)`;
 
+      // Mobile sticky bar counters
+      document.getElementById('mobPosCount').textContent = posCount;
+      document.getElementById('mobNegCount').textContent = negCount;
+      document.getElementById('mobTotalCount').textContent = totalCount;
+      document.getElementById('mobEarned').textContent = `+${earned}`;
+      document.getElementById('mobSpent').textContent = spent > 0 ? `-${spent}` : '0';
+
+      const balText = balance > 0 ? `+${balance}` : `${balance}`;
+      const balClass = balance < 0 ? ' invalid' : (balance > 0 ? ' valid-pos' : '');
+
       const balEl = document.getElementById('pointsBalance');
-      balEl.textContent = balance > 0 ? `+${balance}` : `${balance}`;
-      balEl.className = 'points-big' + (balance < 0 ? ' invalid' : (balance > 0 ? ' valid-pos' : ''));
+      balEl.textContent = balText;
+      balEl.className = 'points-big' + balClass;
+
+      const mobBalEl = document.getElementById('mobBalance');
+      mobBalEl.textContent = balText;
+      mobBalEl.className = 'mob-bal-val' + balClass;
 
       document.getElementById('pointsEarned').textContent = `+${earned}`;
       document.getElementById('pointsSpent').textContent = spent > 0 ? `-${spent}` : '0';
 
       const banner = document.getElementById('statusBanner');
+      const mobPill = document.getElementById('mobStatusPill');
       const confirmBtn = document.getElementById('confirmBuildBtn');
 
       if (totalCount === 0) {
         banner.className = 'status-banner';
         banner.textContent = t('statusEmpty');
+        mobPill.className = 'mob-status-pill';
+        mobPill.textContent = t('mobPillEmpty');
         confirmBtn.disabled = true;
       } else if (balance < 0) {
         banner.className = 'status-banner invalid';
         banner.textContent = `${t('statusInvalid')} (${balance})`;
+        mobPill.className = 'mob-status-pill invalid';
+        mobPill.textContent = `${t('mobPillInvalid')} (${balance})`;
         confirmBtn.disabled = true;
       } else {
         banner.className = 'status-banner valid';
         banner.textContent = t('statusValid');
+        mobPill.className = 'mob-status-pill valid';
+        mobPill.textContent = t('mobPillValid');
         confirmBtn.disabled = false;
       }
 
@@ -2564,11 +3066,33 @@
           state.selected = new Set(p.perks);
           syncUrlHash();
           switchView('perks');
+          if (window.innerWidth <= 980) {
+            switchMobilePanel('summary');
+          }
           renderAll();
           showToast(t('toastPresetLoaded'));
         });
         grid.appendChild(card);
       });
+    }
+
+    function applyMobilePanel() {
+      document.querySelectorAll('.mobile-subtab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.panel === state.mobilePanel);
+      });
+      document.getElementById('col-pos').classList.toggle('mobile-active', state.mobilePanel === 'pos');
+      document.getElementById('col-neg').classList.toggle('mobile-active', state.mobilePanel === 'neg');
+      document.getElementById('col-summary').classList.toggle('mobile-active', state.mobilePanel === 'summary');
+
+      // Hide search bar when on mobile Summary panel
+      const toolbar = document.getElementById('perksToolbar');
+      if (state.activeView === 'perks') {
+        if (window.innerWidth <= 980 && state.mobilePanel === 'summary') {
+          toolbar.style.display = 'none';
+        } else {
+          toolbar.style.display = 'flex';
+        }
+      }
     }
 
     function renderAll() {
@@ -2577,6 +3101,7 @@
       renderSummary();
       renderGlobals();
       renderPresets();
+      applyMobilePanel();
       if (state.inspectedId) updateInspector(state.inspectedId);
     }
 
@@ -2612,7 +3137,18 @@
       document.querySelectorAll('.view-section').forEach(sec => {
         sec.classList.toggle('active', sec.id === `view-${viewName}`);
       });
-      document.getElementById('perksToolbar').style.display = viewName === 'perks' ? 'flex' : 'none';
+
+      const isPerks = viewName === 'perks';
+      document.getElementById('perksToolbar').style.display = isPerks ? 'flex' : 'none';
+      document.getElementById('mobileStickyHud').style.display = isPerks ? '' : 'none';
+      applyMobilePanel();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function switchMobilePanel(panelName) {
+      state.mobilePanel = panelName;
+      applyMobilePanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function buildSummaryText() {
@@ -2639,6 +3175,18 @@
     document.querySelectorAll('.eft-tab[data-view]').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
+
+    document.querySelectorAll('.mobile-subtab').forEach(btn => {
+      btn.addEventListener('click', () => switchMobilePanel(btn.dataset.panel));
+    });
+
+    document.getElementById('mobileFilterToggle').addEventListener('click', (e) => {
+      const filters = document.getElementById('toolbarFilters');
+      const isOpen = filters.classList.toggle('open');
+      e.currentTarget.classList.toggle('active', isOpen);
+    });
+
+    window.addEventListener('resize', applyMobilePanel);
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => {
